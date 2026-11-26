@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "synthetic/truncated.py", line 7, in calculate
+    compute(
+          ^
+RuntimeError: synthetic truncat

@@ -1,0 +1,41 @@
+{
+  "contractVersion": "1.0.0",
+  "artifactDescriptor": {
+    "required": ["artifactId", "adapter", "receivedBytes", "contentSha256", "ingestStatus", "truncated", "warnings", "injectionSignals"],
+    "properties": {
+      "artifactId": {"type": "string", "minLength": 1},
+      "adapter": {"enum": ["text-stack", "github-actions-zip", "sentry-event-json", "agent-session-jsonl", "none"]},
+      "receivedBytes": {"type": "integer", "minimum": 0, "maximum": 26214400},
+      "contentSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$", "description": "SHA-256 of deterministic redacted normalization"},
+      "ingestStatus": {"enum": ["parsed", "partial", "ingested_unparsed", "binary_attachment"]},
+      "truncated": {"type": "boolean"},
+      "warnings": {"type": "array", "items": {"$ref": "#/$defs/parseWarning"}},
+      "injectionSignals": {"type": "array", "items": {"type": "string"}, "description": "Required; scanned before redaction"}
+    },
+    "additionalProperties": false
+  },
+  "normalizedEvent": {
+    "required": ["timestamp", "severity", "message", "source", "attributes"],
+    "properties": {
+      "timestamp": {"const": "1970-01-01T00:00:00Z"},
+      "severity": {"type": "string", "minLength": 1},
+      "message": {"type": "string", "description": "Redacted"},
+      "source": {"type": "string", "minLength": 1},
+      "traceId": {"type": ["string", "null"]},
+      "spanId": {"type": ["string", "null"]},
+      "attributes": {"type": "object", "additionalProperties": {"type": "string"}}
+    },
+    "additionalProperties": false
+  },
+  "$defs": {
+    "parseWarning": {
+      "required": ["code", "message"],
+      "properties": {
+        "code": {"type": "string", "minLength": 1},
+        "message": {"type": "string", "maxLength": 8192},
+        "limit": {"type": ["integer", "null"]}
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "contractVersion": "1.1.0",
+  "algorithm": "SHA-256",
+  "canonicalization": "RFC 8785 JCS with recursive object-key sorting by UTF-16 code units",
+  "input": "complete tools/list tool array sorted ascending by UTF-16 code units of name",
+  "source": "contracts/mcp-tools.json",
+  "sourceSha256": "93d54bd89b2234d60626beb664a328f932a00bd26b16e248364ef1d0faca16b9",
+  "includeFields": ["name", "title", "description", "inputSchema", "outputSchema", "annotations", "icons", "meta", "_meta"],
+  "includeAbsentFields": false,
+  "trailingNewlineBeforeHash": false,
+  "manifestLine": "<lowercase-sha256>  contracts/mcp-tools.json",
+  "embeddedAtCompileTime": true,
+  "checkedBeforeServe": true,
+  "mismatchAction": "refuse serve",
+  "definitionsReceipt": "handoff/w2c/security.done.md",
+  "currentDigest": "5e2e639262b293ab72c02ce979d18da910b1cb1494e4f72eb7b9e90b2368448c"
+}

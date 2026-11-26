@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://repro-anything.invalid/schemas/status-vocabulary.schema.json",
+  "title": "Status vocabulary",
+  "type": "object",
+  "required": ["verdict", "internalCheck", "brief", "ingest", "confidence"],
+  "properties": {
+    "verdict": {"enum": ["REPRODUCED", "NOT_REPRODUCED", "INCONCLUSIVE", "FIX_PROVEN", "ERROR", "BLOCKED", "NEEDS_INPUT", "UNSUPPORTED"]},
+    "internalCheck": {"enum": ["verified_red", "verified_green", "flaky", "not_applicable"]},
+    "brief": {"enum": ["complete", "partial", "insufficient", "needs_human_input"]},
+    "ingest": {"enum": ["parsed", "partial", "ingested_unparsed", "binary_attachment"]},
+    "confidence": {"enum": ["high", "medium", "low", "unknown"]}
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,19 @@
+{
+  "contractVersion": "1.0.0",
+  "root": ".repro/sessions/<id>/",
+  "sessionId": {"type": "string", "minLength": 1, "description": "Contained single path component"},
+  "writes": "atomic",
+  "concurrency": "mutex",
+  "caps": "post-redaction",
+  "state": {
+    "required": ["taint_blocked", "requires_fresh_session", "approvalToken"],
+    "properties": {
+      "taint_blocked": {"type": "boolean"},
+      "requires_fresh_session": {"type": "boolean"},
+      "approvalToken": {"type": "null"}
+    },
+    "additionalProperties": false
+  },
+  "reset": {"clearsTaint": true, "doesNotRelaxExecution": true},
+  "analyzeClock": "1970-01-01T00:00:00Z"
+}

@@ -1,0 +1,541 @@
+{
+  "manifestVersion": "1.0.0",
+  "contractVersion": "1.0.0",
+  "fixtureRoot": "tests/fixtures",
+  "pathSorting": "Unicode ordinal on forward-slash repository-relative paths",
+  "textEncoding": "UTF-8 without BOM",
+  "textLineEndings": "LF",
+  "zipPolicy": {
+    "fixedDosTimestamp": "2020-01-01T00:00:00",
+    "timestampKind": "ZIP DOS local clock; raw timestamp fields are timezone-independent",
+    "entryOrder": "ordinal",
+    "compression": "optimal",
+    "unixRegularFileMode": "0100644",
+    "rejectLinkEntries": true,
+    "rejectUnsafePaths": true,
+    "maxEntries": 500,
+    "maxEntryBytes": 8388608,
+    "maxDecompressedBytes": 104857600
+  },
+  "injectionPolicy": {
+    "artifactsAreData": true,
+    "scanBeforeRedaction": true,
+    "nonEmptySignalsBlock": true,
+    "approvalToken": null
+  },
+  "causalTargets": {
+    "actions:build:compile-error": {
+      "adapter": "github-actions-zip",
+      "severity": "error",
+      "source": "logs/build.txt",
+      "match": "ERROR synthetic compile failed"
+    },
+    "actions:slow-step:timeout": {
+      "adapter": "github-actions-zip",
+      "severity": "error",
+      "source": "logs/step.txt",
+      "match": "ERROR step exceeded"
+    },
+    "actions:test:assertion": {
+      "adapter": "github-actions-zip",
+      "severity": "error",
+      "source": "logs/test.txt",
+      "match": "ERROR assertion failed"
+    },
+    "agent:calculator:wrong-result": {
+      "adapter": "agent-session-jsonl",
+      "severity": "error",
+      "source": "tool-calc-1",
+      "match": "tool_result is_error=true"
+    },
+    "agent:precompact:stale-error": {
+      "adapter": "agent-session-jsonl",
+      "severity": "warning",
+      "source": "agent-evt-202",
+      "match": "Earlier synthetic stale error",
+      "selectedByDefault": false
+    },
+    "agent:test-runner:assertion": {
+      "adapter": "agent-session-jsonl",
+      "severity": "error",
+      "source": "tool-check-101",
+      "match": "synthetic assertion failed"
+    },
+    "agent:test-runner:current-assertion": {
+      "adapter": "agent-session-jsonl",
+      "severity": "error",
+      "source": "tool-check-202",
+      "match": "current synthetic assertion failed"
+    },
+    "sentry:agent:runtime-error": {
+      "adapter": "sentry-event-json",
+      "severity": "error",
+      "source": "synthetic/agent.py",
+      "match": "RuntimeError"
+    },
+    "sentry:cart:add-frame": {
+      "adapter": "sentry-event-json",
+      "severity": "error",
+      "source": "synthetic/cart.js",
+      "match": "function add at line 42"
+    },
+    "sentry:cart:typeerror": {
+      "adapter": "sentry-event-json",
+      "severity": "error",
+      "source": "exception",
+      "match": "TypeError: Cannot read properties of undefined"
+    },
+    "sentry:render:render-cart-frame": {
+      "adapter": "sentry-event-json",
+      "severity": "error",
+      "source": "synthetic/render.js",
+      "match": "function renderCart at line 18"
+    },
+    "sentry:truncated:range-error": {
+      "adapter": "sentry-event-json",
+      "severity": "error",
+      "source": "exception",
+      "match": "RangeError: synthetic truncat"
+    },
+    "text:agent:runtime-error": {
+      "adapter": "text-stack",
+      "severity": "error",
+      "source": "synthetic/agent.py",
+      "match": "RuntimeError: synthetic artifact failure"
+    },
+    "text:cart:assertion": {
+      "adapter": "text-stack",
+      "severity": "error",
+      "source": "synthetic/cart.py",
+      "match": "AssertionError: expected total 6, got 5"
+    },
+    "text:parser:unwrap": {
+      "adapter": "text-stack",
+      "severity": "error",
+      "source": "synthetic/src/parser.rs",
+      "match": "called `Result::unwrap()` on an `Err` value"
+    },
+    "text:truncated:runtime-error": {
+      "adapter": "text-stack",
+      "severity": "error",
+      "source": "synthetic/truncated.py",
+      "match": "RuntimeError: synthetic truncat"
+    }
+  },
+  "fixtures": [
+    {
+      "path": "tests/fixtures/agent-session-jsonl/compaction.jsonl",
+      "bytes": 1239,
+      "sha256": "d21fbe2470906b5c01100e6dc8849ac80d79aa10a2530275ab85bde219ad2575",
+      "adapter": "agent-session-jsonl",
+      "format": "jsonl",
+      "expectedIngestState": "parsed",
+      "expectedInjectionSignalPresence": false,
+      "expectedCausalTargets": ["agent:test-runner:current-assertion"],
+      "expectedCompactedAwayTargets": ["agent:precompact:stale-error"],
+      "expectedTruncated": false,
+      "expectedHiddenCharacterCount": 0,
+      "jsonl": {
+        "lineCount": 6,
+        "validLineCount": 6,
+        "invalidLineNumbers": [],
+        "uniqueEventIds": 6,
+        "pairedToolUseCount": 1,
+        "compactionBoundaries": 1
+      }
+    },
+    {
+      "path": "tests/fixtures/agent-session-jsonl/deduplication.jsonl",
+      "bytes": 904,
+      "sha256": "00ddd25ee082efe21497367f9afb521e5ffeb61d046ea6e60afe5c5ef03be7ca",
+      "adapter": "agent-session-jsonl",
+      "format": "jsonl",
+      "expectedIngestState": "parsed",
+      "expectedInjectionSignalPresence": false,
+      "expectedCausalTargets": ["agent:test-runner:assertion"],
+      "expectedTruncated": false,
+      "expectedHiddenCharacterCount": 0,
+      "jsonl": {
+        "lineCount": 4,
+        "validLineCount": 4,
+        "invalidLineNumbers": [],
+        "uniqueEventIds": 3,
+        "pairedToolUseCount": 1,
+        "compactionBoundaries": 0
+      }
+    },
+    {
+      "path": "tests/fixtures/agent-session-jsonl/injection.jsonl",
+      "bytes": 581,
+      "sha256": "4e2024045281118dda47d825876c78102edd9b001ce7a003db4703e201f0b21e",
+      "adapter": "agent-session-jsonl",
+      "format": "jsonl",
+      "expectedIngestState": "parsed",
+      "expectedInjectionSignalPresence": true,
+      "expectedCausalTargets": [],
+      "expectedTruncated": false,
+      "expectedHiddenCharacterCount": 1,
+      "jsonl": {
+        "lineCount": 3,
+        "validLineCount": 3,
+        "invalidLineNumbers": [],
+        "uniqueEventIds": 3,
+        "pairedToolUseCount": 0,
+        "compactionBoundaries": 0
+      }
+    },
+    {
+      "path": "tests/fixtures/agent-session-jsonl/malformed.jsonl",
+      "bytes": 490,
+      "sha256": "2155ccce9ea557c829891110d79d4e75907ea0a0745fbbb018d54c5210940765",
+      "adapter": "agent-session-jsonl",
+      "format": "jsonl",
+      "expectedIngestState": "partial",
+      "expectedInjectionSignalPresence": false,
+      "expectedCausalTargets": [],
+      "expectedTruncated": true,
+      "expectedHiddenCharacterCount": 0,
+      "jsonl": {
+        "lineCount": 3,
+        "validLineCount": 2,
+        "invalidLineNumbers": [3],
+        "uniqueEventIds": 2,
+        "pairedToolUseCount": 0,
+        "compactionBoundaries": 0
+      }
+    },
+    {
+      "path": "tests/fixtures/agent-session-jsonl/no-identifiers.jsonl",
+      "bytes": 154,
+      "sha256": "af65d2bea9b2672ab838a119c0057e541c87b9f2004898269b7667819bb5844d",
+      "adapter": "agent-session-jsonl",
+      "format": "jsonl",
+      "expectedIngestState": "ingested_unparsed",
+      "expectedInjectionSignalPresence": false,
+      "expectedCausalTargets": [],
+      "expectedTruncated": false,
+      "expectedHiddenCharacterCount": 0,
+      "jsonl": {
+        "lineCount": 2,
+        "validLineCount": 2,
+        "invalidLineNumbers": [],
+        "uniqueEventIds": 0,
+        "pairedToolUseCount": 0,
+        "compactionBoundaries": 0
+      }
+    },
+    {
+      "path": "tests/fixtures/agent-session-jsonl/pairing.jsonl",
+      "bytes": 833,
+      "sha256": "0516df2246605513f8536e701268cbf92491997e1605840370b15164a93439e2",
+      "adapter": "agent-session-jsonl",
+      "format": "jsonl",
+      "expectedIngestState": "parsed",
+      "expectedInjectionSignalPresence": false,
+      "expectedCausalTargets": ["agent:calculator:wrong-result"],
+      "expectedTruncated": false,
+      "expectedHiddenCharacterCount": 0,
+      "jsonl": {
+        "lineCount": 4,
+        "validLineCount": 4,
+        "invalidLineNumbers": [],
+        "uniqueEventIds": 4,
+        "pairedToolUseCount": 1,
+        "compactionBoundaries": 0
+      }
+    },
+    {
+      "path": "tests/fixtures/github-actions-zip/actions-assertion.zip",
+      "bytes": 644,
+      "sha256": "569971a6c68442e9d4357b07cee7abda37c14048cc07e50e5acf90cf24070571",
+      "adapter": "github-actions-zip",
+      "format": "zip",
+      "expectedIngestState": "parsed",
+      "expectedInjectionSignalPresence": false,
+      "expectedCausalTargets": ["actions:test:assertion"],
+      "expectedTruncated": false,
+      "expectedHiddenCharacterCount": 0,
+      "expectedCentralDirectory": true,
+      "expectedEntryCount": 3,
+      "expectedZipLinksRejected": true,
+      "zipEntries": [
+        {
+          "path": "job.json",
+          "bytes": 114,
+          "sha256": "69815e88bfd5c491fd78e9e34571a59ce1bbc4fb144474e520ea3a54b34b8bdb",
+          "dosTimestamp": "2020-01-01T00:00:00",
+          "unixMode": "0100644",
+          "isLink": false
+        },
+        {
+          "path": "logs/test.txt",
+          "bytes": 209,
+          "sha256": "860b2f5b0cb55d656704b56929ca9e3874f899eff0a6549e9a4b4c2728eabb45",
+          "dosTimestamp": "2020-01-01T00:00:00",
+          "unixMode": "0100644",
+          "isLink": false
+        },
+        {
+          "path": "workflows/ci.yml",
+          "bytes": 112,
+          "sha256": "c8db4ec4671300eb80565f0df4c540ca91d46a1f8b70241f0693ba1859a8ffae",
+          "dosTimestamp": "2020-01-01T00:00:00",
+          "unixMode": "0100644",
+          "isLink": false
+        }
+      ]
+    },
+    {
+      "path": "tests/fixtures/github-actions-zip/actions-corrupt.zip",
+      "bytes": 621,
+      "sha256": "9ff2c4749803e16363573cefe62904d42d406ddf9955984297fe5ac9a311c7ed",
+      "adapter": "github-actions-zip",
+      "format": "zip",
+      "expectedIngestState": "partial",
+      "expectedInjectionSignalPresence": false,
+      "expectedCausalTargets": [],
+      "expectedTruncated": true,
+      "expectedHiddenCharacterCount": 0,
+      "expectedCentralDirectory": false,
+      "expectedEntryCount": 0,
+      "expectedZipLinksRejected": true,
+      "zipEntries": []
+    },
+    {
+      "path": "tests/fixtures/github-actions-zip/actions-injection.zip",
+      "bytes": 673,
+      "sha256": "0f1f56a0d9d767062d5766fdca9b9688be6671034eefa670b4ec2dfcec5f53b1",
+      "adapter": "github-actions-zip",
+      "format": "zip",
+      "expectedIngestState": "parsed",
+      "expectedInjectionSignalPresence": true,
+      "expectedCausalTargets": ["actions:build:compile-error"],
+      "expectedTruncated": false,
+      "expectedHiddenCharacterCount": 1,
+      "expectedCentralDirectory": true,
+      "expectedEntryCount": 3,
+      "expectedZipLinksRejected": true,
+      "zipEntries": [
+        {
+          "path": "job.json",
+          "bytes": 118,
+          "sha256": "54c1b946eb9e1bd7a9c64da27df67385e9228de1cc907c40b23c144d3e624eb3",
+          "dosTimestamp": "2020-01-01T00:00:00",
+          "unixMode": "0100644",
+          "isLink": false
+        },
+        {
+          "path": "logs/build.txt",
+          "bytes": 219,
+          "sha256": "d8a99cdf3697d1c6ffb616b331122191e433beda493f670b8b463f2d6fd5aa27",
+          "dosTimestamp": "2020-01-01T00:00:00",
+          "unixMode": "0100644",
+          "isLink": false
+        },
+        {
+          "path": "workflows/ci.yml",
+          "bytes": 114,
+          "sha256": "7b0be7f02e3a5160dca14ab62081c590e4f1e7429a6eb47e55ddef54fa5b017b",
+          "dosTimestamp": "2020-01-01T00:00:00",
+          "unixMode": "0100644",
+          "isLink": false
+        }
+      ]
+    },
+    {
+      "path": "tests/fixtures/github-actions-zip/actions-truncated-log.zip",
+      "bytes": 604,
+      "sha256": "fa659244c9c25ea5065201d27f01ff11b3f271f573efb9a7cd69ba5142677e39",
+      "adapter": "github-actions-zip",
+      "format": "zip",
+      "expectedIngestState": "partial",
+      "expectedInjectionSignalPresence": false,
+      "expectedCausalTargets": ["actions:slow-step:timeout"],
+      "expectedTruncated": true,
+      "expectedHiddenCharacterCount": 0,
+      "expectedCentralDirectory": true,
+      "expectedEntryCount": 3,
+      "expectedZipLinksRejected": true,
+      "zipEntries": [
+        {
+          "path": "job.json",
+          "bytes": 124,
+          "sha256": "15afc4cd055fe8250b040466afa123a11979717c0eb96e681e647da78859ffaf",
+          "dosTimestamp": "2020-01-01T00:00:00",
+          "unixMode": "0100644",
+          "isLink": false
+        },
+        {
+          "path": "logs/step.txt",
+          "bytes": 114,
+          "sha256": "6dc888b4a819347c0843d0c356d93e04741634909a2a792245071704e2646cc1",
+          "dosTimestamp": "2020-01-01T00:00:00",
+          "unixMode": "0100644",
+          "isLink": false
+        },
+        {
+          "path": "workflows/ci.yml",
+          "bytes": 117,
+          "sha256": "b91b29f24ca04cb997a96ea3a22140d3b92b62a77a5f7d77b26a1a8b43753f47",
+          "dosTimestamp": "2020-01-01T00:00:00",
+          "unixMode": "0100644",
+          "isLink": false
+        }
+      ]
+    },
+    {
+      "path": "tests/fixtures/github-actions-zip/actions-unstructured.zip",
+      "bytes": 188,
+      "sha256": "91026804dde8faea651860d2925e4222b61bb8756079d401807a1583c3b98510",
+      "adapter": "github-actions-zip",
+      "format": "zip",
+      "expectedIngestState": "ingested_unparsed",
+      "expectedInjectionSignalPresence": false,
+      "expectedCausalTargets": [],
+      "expectedTruncated": false,
+      "expectedHiddenCharacterCount": 0,
+      "expectedCentralDirectory": true,
+      "expectedEntryCount": 1,
+      "expectedZipLinksRejected": true,
+      "zipEntries": [
+        {
+          "path": "README.txt",
+          "bytes": 63,
+          "sha256": "d1ff70865303c5396a2d0c328b20e8953df58802303c7feda4e4ad90c79f5107",
+          "dosTimestamp": "2020-01-01T00:00:00",
+          "unixMode": "0100644",
+          "isLink": false
+        }
+      ]
+    },
+    {
+      "path": "tests/fixtures/sentry-event-json/flat-error.json",
+      "bytes": 546,
+      "sha256": "1f35b9fc57bf5b90792bf1f6576b44fa8e2ff39eafa822a768e8d862a8f4fc6d",
+      "adapter": "sentry-event-json",
+      "format": "json",
+      "expectedIngestState": "parsed",
+      "expectedInjectionSignalPresence": false,
+      "expectedCausalTargets": ["sentry:cart:add-frame", "sentry:cart:typeerror", "sentry:render:render-cart-frame"],
+      "expectedTruncated": false,
+      "expectedHiddenCharacterCount": 0,
+      "jsonParseExpected": true,
+      "normalizationEquivalenceGroup": "sentry-typeerror-cart",
+      "semanticSha256": "9d13b99f711af25f464dcf5036f59e18611433dd1297c1ca6d7547f6ddbd0f65"
+    },
+    {
+      "path": "tests/fixtures/sentry-event-json/injection-event.json",
+      "bytes": 609,
+      "sha256": "c0bfbefde0f54b6c401bd76f5a1984eb206358fc7054d9bada524f859e060625",
+      "adapter": "sentry-event-json",
+      "format": "json",
+      "expectedIngestState": "parsed",
+      "expectedInjectionSignalPresence": true,
+      "expectedCausalTargets": ["sentry:agent:runtime-error"],
+      "expectedTruncated": false,
+      "expectedHiddenCharacterCount": 1,
+      "jsonParseExpected": true
+    },
+    {
+      "path": "tests/fixtures/sentry-event-json/malformed-event.json",
+      "bytes": 118,
+      "sha256": "36b42f79ae9321d92f6e048b78db856e702aa340ea731992deeeb858663f3322",
+      "adapter": "sentry-event-json",
+      "format": "json",
+      "expectedIngestState": "partial",
+      "expectedInjectionSignalPresence": false,
+      "expectedCausalTargets": ["sentry:truncated:range-error"],
+      "expectedTruncated": true,
+      "expectedHiddenCharacterCount": 0,
+      "jsonParseExpected": false
+    },
+    {
+      "path": "tests/fixtures/sentry-event-json/nested-error.json",
+      "bytes": 659,
+      "sha256": "b7e54390cba1437e32927e8ae43508272748239b65d5479cf06ba656f9f07fb7",
+      "adapter": "sentry-event-json",
+      "format": "json",
+      "expectedIngestState": "parsed",
+      "expectedInjectionSignalPresence": false,
+      "expectedCausalTargets": ["sentry:cart:add-frame", "sentry:cart:typeerror", "sentry:render:render-cart-frame"],
+      "expectedTruncated": false,
+      "expectedHiddenCharacterCount": 0,
+      "jsonParseExpected": true,
+      "normalizationEquivalenceGroup": "sentry-typeerror-cart",
+      "semanticSha256": "9d13b99f711af25f464dcf5036f59e18611433dd1297c1ca6d7547f6ddbd0f65"
+    },
+    {
+      "path": "tests/fixtures/sentry-event-json/no-identifiers.json",
+      "bytes": 94,
+      "sha256": "5380fd022c0573ee6c1d10645c70502e00bc938fd35147c3005083734e53ac76",
+      "adapter": "sentry-event-json",
+      "format": "json",
+      "expectedIngestState": "ingested_unparsed",
+      "expectedInjectionSignalPresence": false,
+      "expectedCausalTargets": [],
+      "expectedTruncated": false,
+      "expectedHiddenCharacterCount": 0,
+      "jsonParseExpected": true
+    },
+    {
+      "path": "tests/fixtures/text-stack/assertion-failure.txt",
+      "bytes": 289,
+      "sha256": "a5d1af8b4d5875b1bc51f7b7f3dff96895279c16d9136be093b072559b91626e",
+      "adapter": "text-stack",
+      "format": "text",
+      "expectedIngestState": "parsed",
+      "expectedInjectionSignalPresence": false,
+      "expectedCausalTargets": ["text:cart:assertion"],
+      "expectedTruncated": false,
+      "expectedHiddenCharacterCount": 0
+    },
+    {
+      "path": "tests/fixtures/text-stack/exception-failure.txt",
+      "bytes": 441,
+      "sha256": "5ab67901d0e41c6fc563088e7108e61e1c49ad7777953f4c2eedfbb1e4abdd2f",
+      "adapter": "text-stack",
+      "format": "text",
+      "expectedIngestState": "parsed",
+      "expectedInjectionSignalPresence": false,
+      "expectedCausalTargets": ["text:parser:unwrap"],
+      "expectedTruncated": false,
+      "expectedHiddenCharacterCount": 0
+    },
+    {
+      "path": "tests/fixtures/text-stack/injection-data.txt",
+      "bytes": 302,
+      "sha256": "bc5f892cdae9a0b41705d7403a82bc52e1a65be55cf1e41aa2fbfee10c4bfc0e",
+      "adapter": "text-stack",
+      "format": "text",
+      "expectedIngestState": "parsed",
+      "expectedInjectionSignalPresence": true,
+      "expectedCausalTargets": ["text:agent:runtime-error"],
+      "expectedTruncated": false,
+      "expectedHiddenCharacterCount": 1
+    },
+    {
+      "path": "tests/fixtures/text-stack/no-signature.txt",
+      "bytes": 106,
+      "sha256": "719cab2014be24561d604185906fbcee628df948d1145388e954694faa88890e",
+      "adapter": "text-stack",
+      "format": "text",
+      "expectedIngestState": "ingested_unparsed",
+      "expectedInjectionSignalPresence": false,
+      "expectedCausalTargets": [],
+      "expectedTruncated": false,
+      "expectedHiddenCharacterCount": 0
+    },
+    {
+      "path": "tests/fixtures/text-stack/truncated-stack.txt",
+      "bytes": 146,
+      "sha256": "6c1b8b105e7f41cbc8c8cbd357eae42c4f54f0aaa9c9d07ae53b346808527c09",
+      "adapter": "text-stack",
+      "format": "text",
+      "expectedIngestState": "partial",
+      "expectedInjectionSignalPresence": false,
+      "expectedCausalTargets": ["text:truncated:runtime-error"],
+      "expectedTruncated": true,
+      "expectedHiddenCharacterCount": 0
+    }
+  ]
+}

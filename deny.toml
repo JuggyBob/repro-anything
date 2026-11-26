@@ -1,0 +1,272 @@
+# cargo-deny 0.20.2 exact syntax references:
+# https://embarkstudios.github.io/cargo-deny/checks/bans/cfg.html#allow-build-scripts
+# https://embarkstudios.github.io/cargo-deny/checks/bans/cfg.html#bypass
+# Source: cargo-deny 0.20.2 src/cfg/package_spec.rs and src/bans/cfg.rs.
+
+[bans]
+multiple-versions = "deny"
+wildcards = "deny"
+highlight = "all"
+# DECISION-006 exact duplicate-version skips. Both versions are named; comments record Cargo.lock SHA-256.
+skip = [
+    # base64 0.13.1 9e1b586273c5702936fe7b7d6896644d8be71e6314cfe09d3167c95f712589e8; base64 0.23.1 ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5.
+    { name = "base64", version = "=0.13.1" },
+    { name = "base64", version = "=0.23.1" },
+    # darling 0.20.11 fc7f46116c46ff9ab3eb1597a45688b6715c6e628b5c133e288e709a29bcb4ee; darling 0.24.1 ed17f5901b6630b993ca003def43f2f8ef4014fc13b047b57aad617ff32bc2ec.
+    { name = "darling", version = "=0.20.11" },
+    { name = "darling", version = "=0.24.1" },
+    # darling_core 0.20.11 0d00b9596d185e565c2207a0b01f8bd1a135483d02d9b7b0a54b11da8d53412e; darling_core 0.24.1 6837e2cf7485aaae18f86181d2f0e9a7ed297a025e220aeabf63fdebd3a2ddff.
+    { name = "darling_core", version = "=0.20.11" },
+    { name = "darling_core", version = "=0.24.1" },
+    # darling_macro 0.20.11 fc34b93ccb385b40dc71c6fceac4b2ad23662c7eeb248cf10d529b7e055b6ead; darling_macro 0.24.1 2ac7135c3ef02b2f7833bbeb1be5ba7f966dcde8a87c6b87f65a778d71a02785.
+    { name = "darling_macro", version = "=0.20.11" },
+    { name = "darling_macro", version = "=0.24.1" },
+    # getrandom 0.3.4 899def5c37c4fd7b2664648c28120ecec138e4d395b459e5ca34f9cce2dd77fd; getrandom 0.4.3 300e883d756b2e4ec94e02791f39b04b522276138852cfc41d9fb7e904106099.
+    { name = "getrandom", version = "=0.3.4" },
+    { name = "getrandom", version = "=0.4.3" },
+    # hashbrown 0.15.5 9229cfe53dfd69f0609a49f65461bd93001ea1ef889cd5529dd176593f5338a1; hashbrown 0.17.2 735eaa21a6a5ffb2e84362faaeb90c05ba8e19797ca30428478cb6ea3a4921bc.
+    { name = "hashbrown", version = "=0.15.5" },
+    { name = "hashbrown", version = "=0.17.2" },
+    # r-efi 5.3.0 69cdb34c158ceb288df11e18b4bd39de994f6657d83847bdffdbd7f346754b0f; r-efi 6.0.0 f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf.
+    { name = "r-efi", version = "=5.3.0" },
+    { name = "r-efi", version = "=6.0.0" },
+    # rand_core 0.9.5 76afc826de14238e6e8c374ddcc1fa19e374fd8dd986b0d2af0d02377261d83c; rand_core 0.10.1 63b8176103e19a2643978565ca18b50549f6101881c443590420e4dc998a3c69.
+    { name = "rand_core", version = "=0.9.5" },
+    { name = "rand_core", version = "=0.10.1" },
+    # syn 2.0.119 872831b642d1a07999a962a351ed35b955ea2cfc8f3862091e2a240a84f17297; syn 3.0.10 4ae9ccbea3a7b0b09443036490c8f34a8b1b760fd345e5c0dae0aac718faea79.
+    { name = "syn", version = "=2.0.119" },
+    { name = "syn", version = "=3.0.10" },
+    # windows-sys 0.59.0 1e38bc4d79ed67fd075bcc251a1c39b32a1776bbe92e5bef1f0bf1f8c531853b; windows-sys 0.61.2 ae137229bcbd6cdf0f7b80a31df61766145077ddf49416a728b02cb3921ff3fc.
+    { name = "windows-sys", version = "=0.59.0" },
+    { name = "windows-sys", version = "=0.61.2" },
+]
+
+[bans.build]
+# DECISION-005 named exceptions. Each comment records the Cargo.lock SHA-256 and condition.
+allow-build-scripts = [
+    # d817e038c30374a4bcb22f94d0a8a0e216958d4c3dcde369b1439fec4bdda6e6; tokenizers only; pinned host/cross C++ toolchain.
+    { name = "esaxx-rs", version = "=0.1.10" },
+    # 7f7c568b25d7489bc3fb2988ed69ab111d2944d2f5fec3d5c987fe545ea97b50; empty git2 features; no HTTPS/SSH/OpenSSL/remotes/submodules/hooks/shell; reject LIBGIT2_*/GIT2_*.
+    { name = "libgit2-sys", version = "=0.18.8+1.9.7" },
+    # fee3f59f4321dab0c78d828942e7aa09d0bd8ad6e78a501977e6bf3d02938045; libgit2 only; reject LIBZ_SYS_*; record target toolchain.
+    { name = "libz-sys", version = "=1.1.33" },
+    # 1e68317604e77e53b85896388e1a803c1d21b74c899ec9e5e1112db90735edd7; tokenizers only; reject RUSTONIG_*; local static source.
+    { name = "onig_sys", version = "=69.9.3" },
+    # 4dcd034599e63b970727f70d79e02d62390a4a84f7c6b827c27c46d5ac3fa622; record per-target assembler/toolchain evidence.
+    { name = "psm", version = "=0.1.32" },
+    # 707f49d46706bacf8a2b00d51dace3f9de527c13eec3778f570c411f89e69967; pinned C/C++ conditions.
+    { name = "stacker", version = "=0.1.25" },
+    # fd9ae8fcb3ea71b0b26338b4ffb13006bb175de8fd07921089a906ce7e5e6945; reject ambient compiler overrides; Rust intrinsics only.
+    { name = "crc32fast", version = "=1.5.6" },
+    # 22e18b0f0062d30d4230b2e85ff77fdfe4326feb054b9783a3460d8435c8ab91; metadata-only build script.
+    { name = "rayon-core", version = "=1.13.0" },
+    # 3b1f9c3798725016c6ee5f2f57869ec0831e8bbc0ab0310a86e787e97f41389e; wasm metadata only; not a host native dependency.
+    { name = "wasm-bindgen-shared", version = "=0.2.130" },
+    # 54dae3d1d7b8956f3506c4e999a74e77f932a59153ccf38ab8cf96db74bb9dc0; target cfg detection only.
+    { name = "ahash", version = "=0.8.14" },
+    # 2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902; compiler cfg detection only.
+    { name = "anyhow", version = "=1.0.105" },
+    # 2aa3a22042e45de04255c7bf3626e239f450200fd0493c1e382263544b20aea6; dev-only cfg detection.
+    { name = "assert_cmd", version = "=2.2.2" },
+    # 553c5d846a6ba5150c65e3b1b8ec073bcf1abc20f9b7220de384a4443ea4e20a; target-conditional cfg detection.
+    { name = "borsh", version = "=1.8.1" },
+    # 8e0bf07d379916947be6c4a07f43684153d710a2896c31f9e97781362895596c; platform capability cfg only.
+    { name = "cap-primitives", version = "=3.4.6" },
+    # a59e59fa26472d29680ece6a9f8ee8b0551a719a33df2f5240bde065ecbddfd7; platform capability cfg only.
+    { name = "cap-std", version = "=3.4.6" },
+    # 622f3fc73690be383c7214310406f28a90e6edeadc3cea882f9d71e495b9711a; target cfg only.
+    { name = "crossbeam-deque", version = "=0.8.8" },
+    # dc74980687109a3b14c72fd458107bf0baa1da1a1a805e178d15501ba9b86d9d; target cfg only.
+    { name = "crossbeam-epoch", version = "=0.9.21" },
+    # a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6; target cfg only.
+    { name = "crossbeam-utils", version = "=0.8.23" },
+    # 899def5c37c4fd7b2664648c28120ecec138e4d395b459e5ca34f9cce2dd77fd; OS backend cfg only.
+    { name = "getrandom", version = "=0.3.4" },
+    # 300e883d756b2e4ec94e02791f39b04b522276138852cfc41d9fb7e904106099; OS backend cfg only.
+    { name = "getrandom", version = "=0.4.3" },
+    # f31827a206f56af32e590ba56d5d2d085f558508192593743f16b2306495269f; Haiku target cfg only.
+    { name = "iana-time-zone-haiku", version = "=0.1.2" },
+    # 2285ddfe3054097ef4b2fe909ef8c3bcd1ea52a8f0d274416caebeef39f04a65; platform I/O cfg only.
+    { name = "io-extras", version = "=0.18.4" },
+    # 06432fb54d3be7964ecd3649233cddf80db2832f47fec34c01f65b3d9d774983; platform I/O cfg only.
+    { name = "io-lifetimes", version = "=2.0.4" },
+    # 65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a; target/platform cfg only.
+    { name = "libc", version = "=0.2.191" },
+    # 2bc81ce8148d3b4f3274da811f11cdd824ae661ee4ef732cdb229825cf5be7f7; target/platform cfg only.
+    { name = "nix", version = "=0.31.4" },
+    # 071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841; compiler cfg only.
+    { name = "num-traits", version = "=0.2.19" },
+    # 2e5a6c098c7a3b6547378093f5cc30bc54fd361ce711e05293a5cc589562739b; object-format cfg only.
+    { name = "object", version = "=0.39.1" },
+    # 57c0d7b74b563b49d38dae00a0c37d4d6de9b432382b2892f0574ddcae73fd0a; compiler cfg only.
+    { name = "paste", version = "=1.0.15" },
+    # 9ac6154fd4418b8f0b82532c59c26f303f9ca59a64c883e8ce3971fd82733439; compiler/target cfg only.
+    { name = "pest_stack_guard", version = "=1.0.1" },
+    # 985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9; proc-macro cfg only.
+    { name = "proc-macro2", version = "=1.0.107" },
+    # 1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001; compiler cfg only.
+    { name = "quote", version = "=1.0.47" },
+    # 7e440fb4e4b4147295338efb76001ab9e4efc0e5839df2c47fc5ac2381d365c3; compiler cfg only.
+    { name = "ref-cast", version = "=1.0.27" },
+    # 391f153431ab68664d946513ea0cb3edbca78eaf99c5a983036cacab6220d85b; registry layout lacks .githooks+.git; clean-copy core.hooksPath assertion required.
+    { name = "rmcp", version = "=3.11.0" },
+    # e5e76742e5294153d4dde1207dbec5bdd81eef6fabdc0d2118babadabfd858aa; target/platform cfg only.
+    { name = "rustix", version = "=1.1.6" },
+    # cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f; compiler cfg only.
+    { name = "rustversion", version = "=1.0.23" },
+    # 4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba; compiler cfg only.
+    { name = "serde", version = "=1.0.229" },
+    # 67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48; compiler cfg only.
+    { name = "serde_core", version = "=1.0.229" },
+    # e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6; compiler cfg only.
+    { name = "serde_json", version = "=1.0.154" },
+    # 09e52cb86a36cede5cb101bf8908837b3e4c6e5e59fe7fd85c23fb56200d189e; compiler cfg only.
+    { name = "thiserror", version = "=2.0.21" },
+    # 0b993bddc193ae5bd0d623b49ec06ac3e9312875fdae725a975c51db1cc1677f; generated Unicode metadata only.
+    { name = "unicode-general-category", version = "=1.1.0" },
+    # a0181c14ddd6c7b8b0b0132a5f1ea2f32be0d893cd3ea97b6e3b28886b8a3d1c; wasm target cfg only.
+    { name = "wasm-bindgen", version = "=0.2.130" },
+    # 32a4622180e7a0ec044bb555404c800bc9fd9ec262ec147edd5989ccd0c02cd3; Windows import-library cfg only.
+    { name = "windows_aarch64_gnullvm", version = "=0.52.6" },
+    # 09ec2a7bb152e2252b53fa7803150007879548bc709c039df7627cabbd05d469; Windows import-library cfg only.
+    { name = "windows_aarch64_msvc", version = "=0.52.6" },
+    # 8e9b5ad5ab802e97eb8e295ac6720e509ee4c243f69d781394014ebfe8bbfa0b; Windows import-library cfg only.
+    { name = "windows_i686_gnu", version = "=0.52.6" },
+    # 0eee52d38c090b3caa76c563b86c3a4bd71ef1a819287c19d586d7334ae8ed66; Windows import-library cfg only.
+    { name = "windows_i686_gnullvm", version = "=0.52.6" },
+    # 240948bc05c5e7c6dabba28bf89d89ffce3e303022809e73deaefe4f6ec56c66; Windows import-library cfg only.
+    { name = "windows_i686_msvc", version = "=0.52.6" },
+    # 147a5c80aabfbf0c7d901cb5895d1de30ef2907eb21fbbab29ca94c5b08b1a78; Windows import-library cfg only.
+    { name = "windows_x86_64_gnu", version = "=0.52.6" },
+    # 24d5b23dc417412679681396f2b49f3de8c1473deb516bd34410872eff51ed0d; Windows import-library cfg only.
+    { name = "windows_x86_64_gnullvm", version = "=0.52.6" },
+    # 589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec; Windows import-library cfg only.
+    { name = "windows_x86_64_msvc", version = "=0.52.6" },
+    # 1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e; wasm/WIT metadata only.
+    { name = "wit-bindgen", version = "=0.57.1" },
+    # 32bc8a75f879cd6fe53a6bedf3c28f0e1b914c77424fc2be9e2ec85d7d25aff5; compiler cfg only.
+    { name = "zerocopy", version = "=0.8.65" },
+    # 29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b; compiler cfg only.
+    { name = "zmij", version = "=1.0.23" },
+]
+executables = "deny"
+interpreted = "deny"
+include-dependencies = true
+include-workspace = true
+
+# DECISION-005 exact upstream-file exclusions. No globs are used.
+# 89291549ac1d51b93677833a3de18d4ad0bc97b25cbea8a7b3dc5377c3990dab; test helper only; never packaged as product binary.
+[[bans.build.bypass]]
+name = "process-wrap"
+version = "=10.0.2"
+allow = [{ path = "tests/multiproc_helper.rs", checksum = "098198783a54588bb4ad5776bd251b297157a97d189bc1df276367ec9386f2a5" }]
+
+# 63e71662fa4b2a2c3a26f570f037eb95bb1f85397f3cd8076caed2f026a6d100; upstream test script only; not invoked by product build/runtime.
+[[bans.build.bypass]]
+name = "tracing"
+version = "=0.1.44"
+allow = [{ path = "test-macros/bin/macro-results.sh", checksum = "86cc594cd5988829226e5558f97463c709820ee33b85355aadf06e61d6e242ec" }]
+
+# 75cd3fb03d5288b3ba9a1ee103ac7e9cbb59f0b03d64f8ddfcc04dd42758a85d; table generation only; not invoked by product build.
+[[bans.build.bypass]]
+name = "unicode-normalization"
+version = "=0.1.26"
+allow = [{ path = "scripts/unicode.py", checksum = "9077055015a6645b5bd44bd7752c88dddf1acee929537d037f2aff002af9c514" }]
+
+# accd4ea62f7bb7a82fe23066fb0957d48ef677f6eeb8215f372f52e48bb32426; upstream setup/test scripts only; no network bootstrap; target toolchain review recorded.
+[[bans.build.bypass]]
+name = "vcpkg"
+version = "=0.2.15"
+allow = [
+    { path = "setup_vcp.sh", checksum = "ec7aea336259bd8c9ba05eedd6ec8d2931b631b4f3a457928a750c963762f701" },
+    { path = "tests/run.sh", checksum = "180f06cc36ce579f22a2282dbe69fe7538f440a8fceb9d65373be1adf83616b3" },
+    { path = "tests/vcpkgrs_target.sh", checksum = "4f3e1e7d5f2362d03c6d26c0c18c0a04fce4add7f9257f6ee62329e3724c6582" },
+]
+
+# DECISION-006 residual exact upstream-file exclusions. Crate libgit2-sys 0.18.8+1.9.7 lock SHA-256 7f7c568b25d7489bc3fb2988ed69ab111d2944d2f5fec3d5c987fe545ea97b50.
+[[bans.build.bypass]]
+name = "libgit2-sys"
+version = "=0.18.8+1.9.7"
+allow = [
+    { path = "libgit2/.devcontainer/setup.sh", checksum = "fa5efcd5c63a3fb70c76629cb29f09a5ae264ee0ff76ec4fdf6f67dfc563538f" },
+    { path = "libgit2/script/api-docs/api-generator.js", checksum = "6bae0247a550ebcb811b2b478f5e4c53bd5e5579adff6f07ab73fea1fc3cf806" },
+    { path = "libgit2/script/api-docs/docs-generator.js", checksum = "38894fc8cc204d974f76ac4b45a852a17bc81558fd84d4c9c8d6269b783f8374" },
+    { path = "libgit2/script/api-docs/generate", checksum = "ecdc102048da88c20b827fb25a0ebc8167e381db01e76b510c9468a59c56d1c9" },
+    { path = "libgit2/script/api-docs/search-generator.js", checksum = "b9536113c7df568c460110284fc2435e091eb73e0e8ed24c141ea5eea6b88a0e" },
+    { path = "libgit2/script/backport.sh", checksum = "6ef93a8c4a15ef74d2639638db3b24d20a76fc31faa53b1c34b07e3759c78fe6" },
+    { path = "libgit2/script/leaks.sh", checksum = "9c03360c48f4248f9b2b0f0acba8d99cadc216d5717cec119be46d31c08b5f68" },
+    { path = "libgit2/script/release.py", checksum = "28a113a377422d7aebab4ce25c672f134ccb8a81cbbcece4d6af4354c44c4711" },
+    { path = "libgit2/script/valgrind.sh", checksum = "beb7ccea1140bd25684216aefcb7ab44ff42fa9a4d0376ec18f47060d84688c5" },
+]
+
+# DECISION-006 residual exact upstream-file exclusions. Crate onig_sys 69.9.3 lock SHA-256 1e68317604e77e53b85896388e1a803c1d21b74c899ec9e5e1112db90735edd7.
+[[bans.build.bypass]]
+name = "onig_sys"
+version = "=69.9.3"
+allow = [
+    { path = "oniguruma/autogen.sh", checksum = "a17cd83a2c0b66fde316e31e6b7eeb6f7c310d4c852f0a413851f23c74cdbdcd" },
+    { path = "oniguruma/compile", checksum = "1b643a22784ba0da62eb09bccb5f4da476f7e5aa2250b2fa488538564539b11e" },
+    { path = "oniguruma/config.guess", checksum = "85dc97d7f11ddd42e95f00dfa3c01c19019c06335898dbfe4ce3e3c66a742a6d" },
+    { path = "oniguruma/config.sub", checksum = "f005db5624afb097d2c29e519895b4a42da8c69b0b362eb606c1729ea8770e76" },
+    { path = "oniguruma/depcomp", checksum = "b31b449b11f40156b18d2e2a989d78ca3f89be0b96ca0a160455b3299b82d2e6" },
+    { path = "oniguruma/install-sh", checksum = "3d7488bebd0cfc9b5c440c55d5b44f1c6e2e3d3e19894821bae4a27f9307f1d2" },
+    { path = "oniguruma/missing", checksum = "7b3b653a3b256dec2d25ffaa12ce557dcade2b8fe57c969b3e53f025a5a806a4" },
+    { path = "oniguruma/onig-config.cmake.in", checksum = "6d564190f32b0b5cbda308a34635a28603d1b4bc6f16cd65193b05da1397e5d6" },
+    { path = "oniguruma/onig-config.in", checksum = "7a991384065fc191b22ea367508dfe1871f80b98f32501c2e5da0fd3a00ba62f" },
+    { path = "oniguruma/src/gperf_fold_key_conv.py", checksum = "f69815fc29eb60ea56e67c869ede7eceb977a863f2bfb892b90a29e411dc1ec6" },
+    { path = "oniguruma/src/gperf_unfold_key_conv.py", checksum = "d3cfb3a528837b31e34a5639b4a0712c7d6c0f171f7f78188a094e1ea9fc32a8" },
+    { path = "oniguruma/src/make_property.sh", checksum = "b9f6744254ea77790870e7594d2fb0ed817f521789d6a52d0bd445437877a563" },
+    { path = "oniguruma/src/make_unicode_egcb.sh", checksum = "d52aacd900712aeb70b7afcec6cd5fb70e574dabbe6fa81b67eb41868f8b6853" },
+    { path = "oniguruma/src/make_unicode_egcb_data.py", checksum = "cbf1753148dfd388c2f78392624430a7ef0a0be44bc1205f9a7fb5970474bc23" },
+    { path = "oniguruma/src/make_unicode_fold.sh", checksum = "125dcb7806dfbd4495d1325369c3d6de62232c5d335eb96e21de86502acb37e9" },
+    { path = "oniguruma/src/make_unicode_fold_data.py", checksum = "da9d198544d89439c3b4decb1d2a9952ea01dc02cfe1fbea4f4d20aa573a7d7c" },
+    { path = "oniguruma/src/make_unicode_property.sh", checksum = "69b78dbaaec2131357ad5867b631f51fbac1be30bc048c15ec43e38845064969" },
+    { path = "oniguruma/src/make_unicode_property_data.py", checksum = "c0a47fbde13a29eec3437237d53f9e1b9a16459a39b181b69641a02b26388d4a" },
+    { path = "oniguruma/src/make_unicode_wb.sh", checksum = "2a1a3ee9a602e6f2a59a066a491fc11460bba33a416b7bd6d6a0469366741bcb" },
+    { path = "oniguruma/src/make_unicode_wb_data.py", checksum = "2c9e27903ccbc04329b83905b85964aa09d3042d953b40fd150be716a0413914" },
+    { path = "oniguruma/test/test.sh", checksum = "798cb66a1e19a59bdca82b1d3eaa12c8e17a3c6afcdc8f2a5ced068784eeac03" },
+    { path = "oniguruma/test-driver", checksum = "73c3dc4889ff5774cfac9e0641f5582ae3bb5aa25b5b3ac4c5e5c955671ba554" },
+]
+
+# DECISION-006 residual exact upstream-file exclusions. Crate zerocopy 0.8.65 lock SHA-256 32bc8a75f879cd6fe53a6bedf3c28f0e1b914c77424fc2be9e2ec85d7d25aff5.
+[[bans.build.bypass]]
+name = "zerocopy"
+version = "=0.8.65"
+allow = [
+    { path = "cargo.sh", checksum = "352f764df567d3efb0bdf0e457e62a8a4e2ae5ba56320c98ea06e8c49b5510d0" },
+    { path = "ci/check_all_toolchains_tested.sh", checksum = "979cece8aff80ff997bc317f9e48bb9f9a8c36486e7f23d7f1e869c75f03de85" },
+    { path = "ci/check_fmt.sh", checksum = "83e6654d1b6658c6d65c8b0beb4cbe7aaaa0cbf3cd4cc4d196d40b7c21f8d9eb" },
+    { path = "ci/check_msrv_is_minimal.sh", checksum = "b6adac6e751ef1dd5927090b30bb098a64e9c9c50e047562088b889e25c2d5fc" },
+    { path = "ci/check_packaging.sh", checksum = "d4aad60df4815276c54ad37e7cbf24b637a106a9f364f37bbd7412cbf54e2390" },
+    { path = "ci/check_readme.sh", checksum = "abb35cdaea95c873d49b89aa776f5edffc2127b5df8419407c34cd637ef88164" },
+    { path = "ci/check_stale_stderr.sh", checksum = "61a25ca45e05e684c31af4f926c15c7d7f97945f90a744038ab45816799dc6d0" },
+    { path = "ci/check_versions.sh", checksum = "c2603621c4981c1400d946cd83b2d3af0ba7db2355779b55eab89ca2c821fe0d" },
+    { path = "ci/release_crate_version.sh", checksum = "e5f4b957eae4251f66a9497cc596533d767d97a841556c5c18425aa7259005eb" },
+]
+
+[advisories]
+version = 2
+unmaintained = "all"
+yanked = "deny"
+ignore = []
+
+[licenses]
+version = 2
+confidence-threshold = 0.93
+allow = [
+    "0BSD",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "MIT",
+    "Unicode-3.0",
+    "Zlib",
+]
+exceptions = []
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

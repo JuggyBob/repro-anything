@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://repro-anything.invalid/schemas/cli.schema.json",
+  "title": "Frozen CLI contract",
+  "type": "object",
+  "required": ["contractVersion", "commands", "commonFlags", "forbiddenFlags", "exitCodes"],
+  "properties": {
+    "contractVersion": {"const": "1.0.0"},
+    "authority": {"const": "orchestration/DECISION-004.md"},
+    "commands": {"type": "object", "minProperties": 13, "maxProperties": 13},
+    "commonFlags": {"type": "array", "minItems": 3, "maxItems": 3},
+    "forbiddenFlags": {"type": "array", "items": {"type": "string"}},
+    "exitCodes": {"type": "array", "minItems": 5, "maxItems": 5, "items": {"type": "object", "required": ["code", "meaning"], "properties": {"code": {"enum": [0, 1, 2, 3, 4]}, "meaning": {"type": "string"}}}},
+    "inspectorClientExitCodes": {"type": "array", "minItems": 4, "maxItems": 4},
+    "inspectorCodesAreNotProductCodes": {"const": true}
+  },
+  "additionalProperties": false
+}

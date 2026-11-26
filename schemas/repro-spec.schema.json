@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://repro-anything.invalid/schemas/repro-spec.schema.json",
+  "title": "ReproSpec",
+  "type": "object",
+  "required": ["contractVersion", "sessionId", "artifactId", "signature", "checkCommand", "generatedFiles", "unknowns"],
+  "properties": {
+    "contractVersion": {"const": "1.0.0"},
+    "sessionId": {"type": "string", "minLength": 1},
+    "artifactId": {"type": "string", "minLength": 1},
+    "signature": {"$ref": "#/$defs/failureSignature"},
+    "checkCommand": {"$ref": "#/$defs/commandSpec"},
+    "fixCommand": {"anyOf": [{"$ref": "#/$defs/commandSpec"}, {"type": "null"}]},
+    "generatedFiles": {"type": "array", "items": {"$ref": "#/$defs/generatedFile"}},
+    "ddmin": {"anyOf": [{"$ref": "#/$defs/ddmin"}, {"type": "null"}]},
+    "bisect": {"anyOf": [{"$ref": "#/$defs/bisect"}, {"type": "null"}]},
+    "unknowns": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "failureSignature": {
+      "type": "object",
+      "required": ["normalizedMessage", "stackFrames", "stableSha256"],
+      "properties": {
+        "exceptionType": {"type": ["string", "null"]},
+        "normalizedMessage": {"type": "string"},
+        "stackFrames": {"type": "array", "items": {"type": "string"}},
+        "stableSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      },
+      "additionalProperties": false
+    },
+    "commandSpec": {
+      "type": "object",
+      "required": ["runner", "argv", "commandProvenance"],
+      "properties": {
+        "runner": {"enum": ["cargo-test", "cargo-nextest", "pinned-test-runner"]},
+        "argv": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+        "commandProvenance": {"enum": ["template", "caller"]}
+      },
+      "additionalProperties": false
+    },
+    "generatedFile": {
+      "type": "object",
+      "required": ["path", "content"],
+      "properties": {"path": {"type": "string", "minLength": 1}, "content": {"type": "string"}},
+      "additionalProperties": false
+    },
+    "ddmin": {
+      "type": "object",
+      "required": ["bounded", "inputSha256", "outputSha256"],
+      "properties": {
+        "bounded": {"const": true},
+        "inputSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "outputSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      },
+      "additionalProperties": false
+    },
+    "bisect": {
+      "type": "object",
+      "required": ["detachedWorktree", "hooksDisabled", "networkDisabled", "scriptOutsideWorktree"],
+      "properties": {
+        "detachedWorktree": {"const": true},
+        "hooksDisabled": {"const": true},
+        "networkDisabled": {"const": true},
+        "scriptOutsideWorktree": {"const": true}
+      },
+      "additionalProperties": false
+    }
+  }
+}

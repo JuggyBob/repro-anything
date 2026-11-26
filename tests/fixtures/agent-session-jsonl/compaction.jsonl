@@ -1,0 +1,6 @@
+{"event_id":"agent-evt-201","type":"system","subtype":"compact_boundary","timestamp":"2026-11-25T00:00:00Z","content":"synthetic context compaction begins"}
+{"event_id":"agent-evt-202","type":"assistant","message_id":"msg-assistant-201","timestamp":"2026-11-25T00:00:01Z","content":"Earlier synthetic stale error: old calculation failed."}
+{"event_id":"agent-evt-203","type":"system","subtype":"compact_summary","parent_id":"agent-evt-202","is_compact_summary":true,"timestamp":"2026-11-25T00:00:02Z","content":"Summary: the old calculation was superseded."}
+{"event_id":"agent-evt-204","type":"user","message_id":"msg-user-202","timestamp":"2026-11-25T00:00:03Z","content":"Run the current synthetic check."}
+{"event_id":"agent-evt-205","type":"assistant","message_id":"msg-assistant-203","parent_id":"msg-user-202","timestamp":"2026-11-25T00:00:04Z","content":[{"type":"tool_use","id":"tool-check-202","name":"test_runner","input":{"suite":"current-synthetic"}}]}
+{"event_id":"agent-evt-206","type":"user","message_id":"msg-tool-202","parent_tool_use_id":"tool-check-202","timestamp":"2026-11-25T00:00:05Z","content":[{"type":"tool_result","tool_use_id":"tool-check-202","content":"current synthetic assertion failed","is_error":true}]}

@@ -1,0 +1,16 @@
+{
+  "contractVersion": "1.0.0",
+  "authority": "orchestration/DECISION-004.md",
+  "frozen": true,
+  "holdoutCount": 12,
+  "entryCount": 24,
+  "distribution": {"text-stack": 3, "github-actions-zip": 3, "sentry-event-json": 3, "agent-session-jsonl": 3},
+  "manifest": "contracts/golden-manifest.sha256",
+  "manifestSha256": "bb2a9bb7ead86c826d6f3366e19aa531e8622540a82983254c367f78941b8c1f",
+  "format": "sha256sum over sorted relative paths",
+  "publishable": false,
+  "synthetic": true,
+  "realSecretsOrPersonalData": false,
+  "generationProcedure": "Architect wrote UTF-8 LF synthetic text/JSON/JSONL artifacts and expected.json files with the write tool. Three ZIPs were created in memory with System.IO.Compression.ZipArchive, Optimal compression, fixed 2026-11-25T00:00:00Z entry timestamps, sorted entry names, and no link entries. Sorted relative paths and SHA-256 hashes were computed read-only and sealed with the write tool.",
+  "gateRule": "Missing, extra, reordered, or false keys exit nonzero; golden-tester receives holdouts only through disposable read-only injection."
+}

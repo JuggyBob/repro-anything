@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://repro-anything.invalid/schemas/config.schema.json",
+  "title": "repro-anything configuration",
+  "type": "object",
+  "properties": {
+    "brief_token_budget": {"type": "integer", "enum": [1000, 4000, 8000], "default": 4000},
+    "context_token_budget": {"type": "integer", "const": 8000, "default": 8000},
+    "redaction": {"type": "boolean", "const": true, "default": true},
+    "llm_rerank": {"type": "boolean", "const": false, "default": false}
+  },
+  "additionalProperties": false
+}

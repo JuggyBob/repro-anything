@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://repro-anything.invalid/schemas/mcp-error.schema.json",
+  "title": "MCP product error envelope",
+  "type": "object",
+  "required": ["code", "message", "retryable", "details"],
+  "properties": {
+    "code": {"enum": [-32602, -32022, -32001, -32002, -32003, -32004, -32005, -32006, -32007, -32008, -32009, -32010]},
+    "message": {"type": "string", "maxLength": 8192},
+    "retryable": {"type": "boolean"},
+    "details": {"type": "object"}
+  },
+  "additionalProperties": false
+}

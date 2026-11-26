@@ -1,0 +1,44 @@
+{
+  "contractVersion": "1.0.0",
+  "authority": "orchestration/DECISION-004.md",
+  "rawArtifactsExposed": false,
+  "resources": [
+    {"name": "session_brief", "uri": "repro://session/{sessionId}/brief", "mimeType": "text/markdown", "description": "Redacted causal brief; never raw artifact content."},
+    {"name": "session_repro", "uri": "repro://session/{sessionId}/repro", "mimeType": "application/json", "description": "ReproSpec with catalogue-valid commands."},
+    {"name": "session_proof", "uri": "repro://session/{sessionId}/proof", "mimeType": "application/json", "description": "Recorded red and green evidence."},
+    {"name": "session_report", "uri": "repro://session/{sessionId}/report", "mimeType": "text/markdown", "description": "Redacted final report with canonical verdict."}
+  ],
+  "resourceTemplates": [
+    {"uriTemplate": "repro://session/{sessionId}/brief", "name": "session_brief", "mimeType": "text/markdown"},
+    {"uriTemplate": "repro://session/{sessionId}/repro", "name": "session_repro", "mimeType": "application/json"},
+    {"uriTemplate": "repro://session/{sessionId}/proof", "name": "session_proof", "mimeType": "application/json"},
+    {"uriTemplate": "repro://session/{sessionId}/report", "name": "session_report", "mimeType": "text/markdown"}
+  ],
+  "prompts": [
+    {
+      "name": "repro.triage",
+      "description": "Explain the causal brief without claiming root cause.",
+      "arguments": [
+        {"name": "sessionId", "required": true, "schema": {"type": "string", "minLength": 1}},
+        {"name": "budgetTokens", "required": false, "schema": {"enum": [1000, 4000, 8000], "default": 4000}}
+      ]
+    },
+    {
+      "name": "repro.explain",
+      "description": "Explain a selected span and its ranking reasons.",
+      "arguments": [
+        {"name": "sessionId", "required": true, "schema": {"type": "string", "minLength": 1}},
+        {"name": "spanId", "required": true, "schema": {"type": "string", "minLength": 1}}
+      ]
+    },
+    {
+      "name": "repro.fix",
+      "description": "Propose a minimal fix and verification plan without executing commands.",
+      "arguments": [
+        {"name": "sessionId", "required": true, "schema": {"type": "string", "minLength": 1}},
+        {"name": "spanId", "required": false, "schema": {"type": "string", "minLength": 1}}
+      ]
+    }
+  ],
+  "discover": {"mandatoryForModern": true, "advertises": ["tools", "resources", "resourceTemplates", "prompts", "protocolVersions"]}
+}

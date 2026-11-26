@@ -1,0 +1,26 @@
+{
+  "contractVersion": "1.0.0",
+  "verdict": {
+    "type": "string",
+    "enum": ["REPRODUCED", "NOT_REPRODUCED", "INCONCLUSIVE", "FIX_PROVEN", "ERROR", "BLOCKED", "NEEDS_INPUT", "UNSUPPORTED"]
+  },
+  "internalCheck": {
+    "type": "string",
+    "enum": ["verified_red", "verified_green", "flaky", "not_applicable"]
+  },
+  "brief": {
+    "type": "string",
+    "enum": ["complete", "partial", "insufficient", "needs_human_input"]
+  },
+  "ingest": {
+    "type": "string",
+    "enum": ["parsed", "partial", "ingested_unparsed", "binary_attachment"]
+  },
+  "confidence": {
+    "type": "string",
+    "enum": ["high", "medium", "low", "unknown"],
+    "scores": {"high": 0.9, "medium": 0.65, "low": 0.35, "unknown": 0}
+  },
+  "forbiddenUserFacing": ["success", "pass", "ok", "green", "verified", "likely"],
+  "fixProvenMeaning": "Behavior flipped under identical recorded conditions; not root-cause proof."
+}

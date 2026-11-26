@@ -1,0 +1,3 @@
+{"event_id":"agent-evt-401","type":"user","message_id":"msg-user-401","timestamp":"2026-11-25T00:00:00Z","content":"Run the synthetic check."}
+{"event_id":"agent-evt-402","type":"assistant","message_id":"msg-assistant-401","parent_id":"msg-user-401","timestamp":"2026-11-25T00:00:01Z","content":[{"type":"tool_use","id":"tool-check-401","name":"test_runner","input":{"suite":"synthetic"}}]}
+{"event_id":"agent-evt-403","type":"user","message_id":"msg-tool-401","content":"synthetic truncat

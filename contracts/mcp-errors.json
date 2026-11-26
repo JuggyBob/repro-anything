@@ -1,0 +1,31 @@
+{
+  "contractVersion": "1.0.0",
+  "authority": "orchestration/DECISION-004.md",
+  "protocolCodes": [
+    {"code": -32602, "meaning": "invalid params"},
+    {"code": -32022, "meaning": "specification-fixed protocol code"}
+  ],
+  "productCodes": [
+    {"code": -32001, "meaning": "artifact/decompression/line/output budget exceeded", "truncationMetadataRequired": true},
+    {"code": -32002, "meaning": "unsupported artifact kind"},
+    {"code": -32003, "meaning": "taint-blocked execution or escalation-required state"},
+    {"code": -32004, "meaning": "path containment/symlink/archive-link violation"},
+    {"code": -32005, "meaning": "runner, argv, environment, or provenance rejection"},
+    {"code": -32006, "meaning": "session/span not found"},
+    {"code": -32007, "meaning": "session state conflict"},
+    {"code": -32008, "meaning": "execution or hard-total timeout"},
+    {"code": -32009, "meaning": "invalid configuration or usage"},
+    {"code": -32010, "meaning": "internal error without sensitive detail"}
+  ],
+  "errorEnvelope": {
+    "required": ["code", "message", "retryable", "details"],
+    "properties": {
+      "code": {"type": "integer"},
+      "message": {"type": "string", "maxLength": 8192},
+      "retryable": {"type": "boolean"},
+      "details": {"type": "object", "additionalProperties": true}
+    },
+    "additionalProperties": false
+  },
+  "observationRule": "Tests must observe each emitted product code; unimplemented codes are not advertised as observed."
+}

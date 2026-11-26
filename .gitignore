@@ -1,0 +1,65 @@
+# ---------------------------------------------------------------------------
+# Internal orchestration files — never commit, never sync to Release, never
+# publish. The main agent is an ORCHESTRATOR ONLY: it writes no code, inspects
+# no implementation, runs no tests, and makes every architecture, bug-triage
+# and next-step decision itself while delegating 100% of implementation, tests,
+# docs and CI to sub-agents pinned exclusively to opencode-go/hungerg-free.
+# Its deliverable is concrete, bug-free, tested native Rust with command evidence.
+# ---------------------------------------------------------------------------
+AGENTS.md
+FINAL_BUILD_PROMPT.md
+CONTRACTS.md
+OWNERS.md
+docs/adr/
+docs/contracts/
+contracts/holdouts/
+contracts/receipts/
+opencode.jsonc
+.opencode/
+orchestration/
+requests/
+handoff/
+reports/
+
+# Rust build / runtime output
+/target/
+**/*.rs.bk
+*.pdb
+*.dylib
+*.so
+*.dll
+
+# runtime output / secrets
+.repro/
+.repro-anything/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/settings.json
+
+# Sealed golden manifest
+contracts/golden-manifest.sha256
+
+# Isolated tool caches and generated verification output
+.cargo-home/
+.rustup-home/
+.dev-tool-home/
+/tool-output/
+/coverage/
+/mutants.out/
+/test-results/
+/junit.xml
+
+# Private W2c/W3 verification artifacts — never publish or sync
+security/gitleaks.toml
+tests/_audit-report.md

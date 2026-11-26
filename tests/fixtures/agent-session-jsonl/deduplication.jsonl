@@ -1,0 +1,4 @@
+{"event_id":"agent-evt-101","type":"user","message_id":"msg-user-101","timestamp":"2026-11-25T00:00:00Z","content":"Run the synthetic check."}
+{"event_id":"agent-evt-102","type":"assistant","message_id":"msg-assistant-101","parent_id":"msg-user-101","timestamp":"2026-11-25T00:00:01Z","content":[{"type":"tool_use","id":"tool-check-101","name":"test_runner","input":{"suite":"synthetic"}}]}
+{"event_id":"agent-evt-102","type":"assistant","message_id":"msg-assistant-101","parent_id":"msg-user-101","timestamp":"2026-11-25T00:00:01Z","content":[{"type":"tool_use","id":"tool-check-101","name":"test_runner","input":{"suite":"synthetic"}}]}
+{"event_id":"agent-evt-103","type":"user","message_id":"msg-tool-101","parent_tool_use_id":"tool-check-101","timestamp":"2026-11-25T00:00:02Z","content":[{"type":"tool_result","tool_use_id":"tool-check-101","content":"synthetic assertion failed","is_error":true}]}

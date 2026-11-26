@@ -1,0 +1,54 @@
+[package]
+name = "repro-anything"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88.0"
+description = "Local-first causal briefs, minimal reproductions, and red-to-green proofs for failure artifacts"
+license = "MIT"
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "repro-anything"
+path = "src/bin/repro-anything.rs"
+
+[[bin]]
+name = "stdio"
+path = "src/bin/stdio.rs"
+
+[dependencies]
+rmcp = { version = "=3.11.0", features = ["server", "macros", "transport-io"] }
+clap = { version = "=4.6.10", features = ["derive"] }
+serde = { version = "=1.0.229", features = ["derive"] }
+schemars = { version = "=1.2.3", features = ["derive"] }
+tokenizers = { version = "=0.23.2", default-features = false, features = ["onig"] }
+petgraph = "=0.8.1"
+anyhow = "=1.0.105"
+serde_json = "=1.0.154"
+tokio = { version = "=1.54.1", default-features = false, features = ["io-util", "macros", "process", "rt-multi-thread", "sync", "time"] }
+sha2 = "=0.11.2"
+chrono = { version = "=0.4.45", default-features = false, features = ["std"] }
+regex = "=1.13.2"
+cap-std = { version = "=3.4.6", default-features = false }
+tempfile = "=3.27.0"
+zip = { version = "=7.3.0", default-features = false, features = ["deflate-flate2"] }
+flate2 = { version = "=1.1.11", default-features = false, features = ["rust_backend"] }
+toml = "=1.1.3+spec-1.1.0"
+semver = "=1.0.28"
+tracing = "=0.1.44"
+tracing-subscriber = { version = "=0.3.23", default-features = false, features = ["fmt", "registry", "std"] }
+fs4 = "=1.1.0"
+git2 = { version = "=0.21.0", default-features = false }
+
+[dev-dependencies]
+rmcp = { version = "=3.11.0", features = ["client", "transport-child-process"] }
+insta = { version = "=1.49.0", features = ["yaml", "redactions"] }
+proptest = "=1.12.0"
+assert_cmd = "=2.2.2"
+assert_fs = { version = "=1.1.4", default-features = false }
+predicates = { version = "=3.1.4", default-features = false, features = ["diff", "normalize-line-endings"] }
+
+[[test]]
+name = "adapters"
+path = "tests/unit/adapters/mod.rs"

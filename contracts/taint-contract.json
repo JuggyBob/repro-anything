@@ -1,0 +1,17 @@
+{
+  "contractVersion": "1.0.0",
+  "injectionSignalsRequired": true,
+  "scanOrder": "before redaction, counting, fingerprinting, digesting, and repro generation",
+  "hiddenCharactersReported": true,
+  "nonEmptySignals": {
+    "verdict": "BLOCKED",
+    "briefStatus": "needs_human_input",
+    "state": {"taint_blocked": true, "requires_fresh_session": true, "approvalToken": null}
+  },
+  "taintIsAuthorizationBoundary": false,
+  "sessionResetClearsTaint": true,
+  "postResetExecutionUnchanged": true,
+  "approvalTokenMintedOrAccepted": false,
+  "artifactProvenanceRejected": true,
+  "executionChecks": ["closed-runner-catalogue", "absolute-runner-path", "argv-schema", "env-clear-and-allow-list", "path-containment", "timeout-and-spawn-caps"]
+}

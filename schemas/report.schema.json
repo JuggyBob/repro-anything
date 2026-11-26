@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://repro-anything.invalid/schemas/report.schema.json",
+  "title": "Final report",
+  "type": "object",
+  "required": ["contractVersion", "canonicalStatus", "built", "verification", "limitations", "unsupportedKinds", "humanPrerequisites", "bugs"],
+  "properties": {
+    "contractVersion": {"const": "1.0.0"},
+    "canonicalStatus": {"enum": ["REPRODUCED", "NOT_REPRODUCED", "INCONCLUSIVE", "FIX_PROVEN", "ERROR", "BLOCKED", "NEEDS_INPUT", "UNSUPPORTED"]},
+    "built": {"type": "array", "items": {"type": "string"}},
+    "verification": {"type": "array", "items": {"type": "object"}},
+    "cleanCopy": {"type": ["object", "null"]},
+    "limitations": {"type": "array", "items": {"type": "string"}},
+    "unsupportedKinds": {"type": "array", "items": {"type": "string"}},
+    "humanPrerequisites": {"type": "array", "items": {"type": "object", "required": ["status", "runbook"], "properties": {"status": {"const": "BLOCKED"}, "runbook": {"type": "string"}}}},
+    "bugs": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://repro-anything.invalid/schemas/mcp-tool-array.schema.json",
+  "title": "Frozen MCP tool array",
+  "type": "array",
+  "minItems": 16,
+  "maxItems": 16,
+  "prefixItems": [
+    {"allOf": [{"$ref": "mcp-tool-definition.schema.json"}, {"type": "object", "properties": {"name": {"const": "detect_artifact"}}}]},
+    {"allOf": [{"$ref": "mcp-tool-definition.schema.json"}, {"type": "object", "properties": {"name": {"const": "ingest_artifact"}}}]},
+    {"allOf": [{"$ref": "mcp-tool-definition.schema.json"}, {"type": "object", "properties": {"name": {"const": "inspect_artifact"}}}]},
+    {"allOf": [{"$ref": "mcp-tool-definition.schema.json"}, {"type": "object", "properties": {"name": {"const": "validate_artifact"}}}]},
+    {"allOf": [{"$ref": "mcp-tool-definition.schema.json"}, {"type": "object", "properties": {"name": {"const": "create_brief"}}}]},
+    {"allOf": [{"$ref": "mcp-tool-definition.schema.json"}, {"type": "object", "properties": {"name": {"const": "create_repro"}}}]},
+    {"allOf": [{"$ref": "mcp-tool-definition.schema.json"}, {"type": "object", "properties": {"name": {"const": "verify_repro"}}}]},
+    {"allOf": [{"$ref": "mcp-tool-definition.schema.json"}, {"type": "object", "properties": {"name": {"const": "gate_session"}}}]},
+    {"allOf": [{"$ref": "mcp-tool-definition.schema.json"}, {"type": "object", "properties": {"name": {"const": "run_check"}}}]},
+    {"allOf": [{"$ref": "mcp-tool-definition.schema.json"}, {"type": "object", "properties": {"name": {"const": "get_session"}}}]},
+    {"allOf": [{"$ref": "mcp-tool-definition.schema.json"}, {"type": "object", "properties": {"name": {"const": "list_sessions"}}}]},
+    {"allOf": [{"$ref": "mcp-tool-definition.schema.json"}, {"type": "object", "properties": {"name": {"const": "session_status"}}}]},
+    {"allOf": [{"$ref": "mcp-tool-definition.schema.json"}, {"type": "object", "properties": {"name": {"const": "get_span"}}}]},
+    {"allOf": [{"$ref": "mcp-tool-definition.schema.json"}, {"type": "object", "properties": {"name": {"const": "export_issue"}}}]},
+    {"allOf": [{"$ref": "mcp-tool-definition.schema.json"}, {"type": "object", "properties": {"name": {"const": "setup_harness"}}}]},
+    {"allOf": [{"$ref": "mcp-tool-definition.schema.json"}, {"type": "object", "properties": {"name": {"const": "doctor"}}}]}
+  ],
+  "items": false
+}

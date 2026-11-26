@@ -1,0 +1,39 @@
+{
+  "contractVersion": "1.0.0",
+  "authority": "orchestration/DECISION-004.md",
+  "commands": {
+    "detect": {"positionals": [], "flags": [{"name": "input", "value": "path", "requiredGroup": ["input", "stdin"]}, {"name": "stdin", "value": "boolean", "requiredGroup": ["input", "stdin"]}, {"name": "adapter", "value": "adapter-id", "required": false}]},
+    "ingest": {"positionals": [], "flags": [{"name": "input", "value": "path", "requiredGroup": ["input", "stdin"]}, {"name": "stdin", "value": "boolean", "requiredGroup": ["input", "stdin"]}, {"name": "adapter", "value": "adapter-id", "required": false}]},
+    "inspect": {"positionals": ["sessionId"], "flags": [{"name": "span", "value": "id", "required": false}]},
+    "validate": {"positionals": [], "flags": [{"name": "input", "value": "path", "requiredGroup": ["input", "stdin"]}, {"name": "stdin", "value": "boolean", "requiredGroup": ["input", "stdin"]}]},
+    "brief": {"positionals": ["sessionId"], "flags": [{"name": "budget", "values": [1000, 4000, 8000], "default": 4000}, {"name": "llm-rerank", "value": "boolean", "balancedModeExitCode": 2}]},
+    "repro": {"positionals": ["sessionId"], "flags": [{"name": "output", "value": "relative-path", "required": false}]},
+    "verify": {"positionals": ["sessionId"], "flags": [{"name": "check-command", "value": "template", "required": false}, {"name": "fix-command", "value": "template", "required": false}, {"name": "repeats", "minimum": 1, "maximum": 20, "default": 3}]},
+    "gate": {"positionals": ["sessionId"], "flags": [{"name": "profile", "value": "standard", "default": "standard"}]},
+    "run": {"positionals": ["sessionId"], "flags": [{"name": "check-command", "value": "template", "required": false}], "trailingArgv": "caller argv through closed catalogue"},
+    "mcp": {"positionals": [], "flags": [], "forbidden": ["artifact", "path", "network"]},
+    "setup": {"positionals": ["harness"], "harnessValues": ["claude-code", "codex", "gemini-cli", "opencode"], "flags": [{"name": "version", "value": "exact-version", "required": true}]},
+    "doctor": {"positionals": [], "flags": [], "mutatingFlagsAllowed": false},
+    "config": {"positionals": ["action"], "actions": ["get <key>", "set <key> <value>", "validate"], "allowedKeys": ["brief_token_budget", "context_token_budget", "redaction", "llm_rerank"]}
+  },
+  "commonFlags": [
+    {"name": "workspace", "value": "relative-path"},
+    {"name": "config", "value": "relative-path"},
+    {"name": "format", "values": ["text", "json"]}
+  ],
+  "forbiddenFlags": ["--allow-shell", "--no-redact", "--include-pii", "--allow-local-db"],
+  "exitCodes": [
+    {"code": 0, "meaning": "operation completed and emitted a canonical result/verdict"},
+    {"code": 1, "meaning": "canonical ERROR"},
+    {"code": 2, "meaning": "usage/configuration/path/provenance/security refusal or canonical BLOCKED"},
+    {"code": 3, "meaning": "canonical NEEDS_INPUT"},
+    {"code": 4, "meaning": "canonical UNSUPPORTED"}
+  ],
+  "inspectorClientExitCodes": [
+    {"code": 4, "meaning": "unreachable"},
+    {"code": 5, "meaning": "unknown tool"},
+    {"code": 6, "meaning": "strict schema error"},
+    {"code": 10, "meaning": "load breach"}
+  ],
+  "inspectorCodesAreNotProductCodes": true
+}

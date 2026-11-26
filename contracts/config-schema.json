@@ -1,0 +1,19 @@
+{
+  "contractVersion": "1.0.0",
+  "precedence": ["flags", "REPRO_* environment", "project TOML", "user TOML", "defaults"],
+  "projectFile": ".repro-anything.toml",
+  "userFile": {"platformConfigDirectory": true, "components": ["repro-anything", "config.toml"]},
+  "environment": {
+    "REPRO_BRIEF_TOKEN_BUDGET": "brief_token_budget",
+    "REPRO_CONTEXT_TOKEN_BUDGET": "context_token_budget"
+  },
+  "properties": {
+    "brief_token_budget": {"type": "integer", "enum": [1000, 4000, 8000], "default": 4000},
+    "context_token_budget": {"type": "integer", "const": 8000, "default": 8000},
+    "redaction": {"type": "boolean", "const": true, "default": true},
+    "llm_rerank": {"type": "boolean", "const": false, "default": false}
+  },
+  "additionalProperties": false,
+  "forbiddenConfiguration": ["executable path", "shell", "URL", "redaction relaxation", "path escape"],
+  "usageError": {"flag": "--llm-rerank", "exitCode": 2}
+}

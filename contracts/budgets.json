@@ -1,0 +1,20 @@
+{
+  "contractVersion": "1.0.0",
+  "units": "bytes unless noted",
+  "artifactBytes": 26214400,
+  "zipDecompressedBytes": 104857600,
+  "zipEntryBytes": 8388608,
+  "zipEntries": 500,
+  "lineBytes": 16384,
+  "briefTokenBudgets": [1000, 4000, 8000],
+  "defaultBriefTokenBudget": 4000,
+  "contextTokens": 8000,
+  "capturedBytes": 1048576,
+  "emittedBytes": 8192,
+  "runnerSeconds": 120,
+  "hardTotalSeconds": 600,
+  "maxSpawns": 20,
+  "workspaceModeOctal": "0700",
+  "proofRepeatsPerSide": 3,
+  "onLimit": {"truncated": true, "warning": "ParseWarning"}
+}

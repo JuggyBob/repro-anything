@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://repro-anything.invalid/schemas/evidence.schema.json",
+  "title": "Execution run record",
+  "type": "object",
+  "required": ["runnerAbsolutePath", "argv", "environmentKeys", "timeoutSeconds", "spawnIndex", "capturedSha256", "emittedStdout", "emittedStderr", "truncated", "internalStatus"],
+  "properties": {
+    "runnerAbsolutePath": {"type": "string", "minLength": 1},
+    "argv": {"type": "array", "items": {"type": "string"}},
+    "environmentKeys": {"type": "array", "items": {"type": "string"}},
+    "timeoutSeconds": {"const": 120},
+    "spawnIndex": {"type": "integer", "minimum": 1, "maximum": 20},
+    "capturedSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "emittedStdout": {"type": "string", "maxLength": 8192},
+    "emittedStderr": {"type": "string", "maxLength": 8192},
+    "truncated": {"type": "boolean"},
+    "internalStatus": {"enum": ["verified_red", "verified_green", "flaky", "not_applicable"]}
+  },
+  "additionalProperties": false
+}

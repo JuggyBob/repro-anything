@@ -1,0 +1,6 @@
+2026-11-25T00:00:00Z INFO starting synthetic cart tests
+Traceback (most recent call last):
+  File "synthetic/cart.py", line 42, in calculate_total
+    return quantity * unit_price
+AssertionError: expected total 6, got 5
+2026-11-25T00:00:01Z ERROR synthetic cart test finished with failure

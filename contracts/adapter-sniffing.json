@@ -1,0 +1,41 @@
+{
+  "contractVersion": "1.0.0",
+  "explicitAdapterWins": true,
+  "minimumConfidence": 0.6,
+  "belowThresholdStatus": "ingested_unparsed",
+  "noMatchVerdict": "UNSUPPORTED",
+  "registry": [
+    {
+      "id": "text-stack",
+      "kind": "text-stack",
+      "requiredSignals": ["utf8-text", "exception-or-stack-signature"],
+      "reject": ["binary-content"]
+    },
+    {
+      "id": "github-actions-zip",
+      "kind": "github-actions-zip",
+      "requiredSignals": ["zip-central-directory", "github-actions-job-or-log-structure"],
+      "reject": ["archive-link-entry", "unsafe-entry-path", "zip-budget-exceeded"]
+    },
+    {
+      "id": "sentry-event-json",
+      "kind": "sentry-event-json",
+      "requiredSignals": ["json-object", "sentry-event-identifiers", "exception-values-or-flat-form"],
+      "reject": ["non-object-root"]
+    },
+    {
+      "id": "agent-session-jsonl",
+      "kind": "agent-session-jsonl",
+      "requiredSignals": ["jsonl-records", "stable-message-or-event-identifiers"],
+      "processing": ["deterministic-pairing", "deduplication", "compaction"],
+      "reject": ["non-jsonl-content"]
+    }
+  ],
+  "archiveGuards": {
+    "decompressedBytes": 104857600,
+    "entryBytes": 8388608,
+    "entries": 500,
+    "rejectLinks": true,
+    "rejectPaths": ["absolute", "..", "UNC", "device-name", "trailing-dot-or-space", "NTFS-ADS", "symlink"]
+  }
+}

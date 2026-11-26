@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://repro-anything.invalid/schemas/digest.schema.json",
+  "title": "Frozen digest dimensions and tiers",
+  "type": "object",
+  "required": ["contractVersion", "dimensions", "tiers", "ranking"],
+  "properties": {
+    "contractVersion": {"const": "1.0.0"},
+    "authority": {"const": "orchestration/DECISION-004.md"},
+    "frozen": {"const": true},
+    "clock": {"const": "1970-01-01T00:00:00Z"},
+    "deterministic": {"const": true},
+    "forbiddenAnalyzeCalls": {"type": "array", "items": {"type": "string"}},
+    "dimensions": {"type": "array", "minItems": 5, "maxItems": 5, "items": {"type": "object", "required": ["id", "meaning"], "properties": {"id": {"enum": ["D1", "D2", "D3", "D4", "D5"]}, "meaning": {"type": "string"}}}},
+    "tiers": {"type": "array", "minItems": 7, "maxItems": 7, "items": {"type": "object", "required": ["id", "meaning"], "properties": {"id": {"enum": ["S0", "S1", "S2", "S3", "S4", "S5", "S6"]}, "meaning": {"type": "string"}}}},
+    "ranking": {"type": "object", "required": ["verdictFirst", "reasonRequiredForEverySelectedAndOmittedItem"], "properties": {"verdictFirst": {"const": true}, "reasonRequiredForEverySelectedAndOmittedItem": {"const": true}}}
+  },
+  "additionalProperties": false
+}

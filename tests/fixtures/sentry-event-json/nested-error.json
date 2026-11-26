@@ -1,0 +1,22 @@
+{
+  "event_id": "00000000000000000000000000000001",
+  "timestamp": "2026-11-25T00:00:00Z",
+  "platform": "javascript",
+  "level": "error",
+  "environment": "fixture",
+  "exception": {
+    "values": [
+      {
+        "type": "TypeError",
+        "value": "Cannot read properties of undefined (reading 'total')",
+        "mechanism": {"type": "generic", "handled": false},
+        "stacktrace": {
+          "frames": [
+            {"filename": "synthetic/cart.js", "function": "add", "lineno": 42, "in_app": true},
+            {"filename": "synthetic/render.js", "function": "renderCart", "lineno": 18, "in_app": true}
+          ]
+        }
+      }
+    ]
+  }
+}

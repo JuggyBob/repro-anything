@@ -1,0 +1,8 @@
+2026-11-25T00:00:00Z INFO synthetic parser started
+thread 'main' panicked at synthetic/src/parser.rs:88:
+called `Result::unwrap()` on an `Err` value: ParseError("synthetic incomplete record")
+stack backtrace:
+   0: repro_anything_synthetic::parser::decode
+   1: repro_anything_synthetic::main
+note: run with `RUST_BACKTRACE=1` environment variable to display a full backtrace
+2026-11-25T00:00:01Z ERROR synthetic parser exited with code 101

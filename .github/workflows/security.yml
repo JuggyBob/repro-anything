@@ -1,0 +1,62 @@
+name: security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TARGET_DIR: 'A:\ToolCache\target\repro-anything'
+  RUSTUP_TOOLCHAIN: '1.88.0'
+  GITLEAKS_VERSION: '8.30.1'
+
+jobs:
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pin gitleaks 8.30.1
+        run: |
+          curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" -o gitleaks.tar.gz
+          tar -xzf gitleaks.tar.gz gitleaks
+          ./gitleaks version
+      - name: Scan publishable tree
+        run: ./gitleaks detect --no-git --source . --config security/gitleaks.toml --redact
+
+  cargo-deny-and-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: '1.88.0'
+          components: rustfmt, clippy, llvm-tools-preview
+      - name: Install C++ toolchain for tokenizers native deps
+        run: sudo apt-get update && sudo apt-get install -y build-essential
+      - name: cargo deny
+        run: cargo install --locked cargo-deny --version 0.18.9 && cargo deny check --locked
+      - name: cargo audit
+        run: cargo install --locked cargo-audit --version 0.22.0 && cargo audit --locked
+
+  sbom:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: '1.88.0'
+          components: llvm-tools-preview
+      - name: Generate SBOM
+        run: bash scripts/sbom.sh
+      - name: Assert native dependencies recorded
+        run: |
+          grep -q '^esaxx-rs$' reports/sbom/native-dependencies.txt
+          grep -q '^spm_precompiled$' reports/sbom/native-dependencies.txt
+          grep -q '^onig$' reports/sbom/native-dependencies.txt

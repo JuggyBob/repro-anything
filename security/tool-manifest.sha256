@@ -1,0 +1,8 @@
+# Full tool-definition digest — W2c signature of the MCP definitions receipt.
+# Provenance: handoff/receipts/w2b/mcp-server-definitions.json (role=mcp-server,
+# sessionID=ses_deada5314ffeGJk6hgfgGXyxzd, headSha=6e9fc60f9e812de43f4fba4984dda4b3633cd2e2,
+# contractVersion=1.1.0, authority=DECISION-032).
+# RFC 8785 JCS SHA-256 of the complete 16-tool array sorted by UTF-16 name,
+# recursive UTF-16 key sorting, all annotations included, no trailing newline.
+# Source: contracts/mcp-tools.json; source SHA-256 93d54bd89b2234d60626beb664a328f932a00bd26b16e248364ef1d0faca16b9.
+5e2e639262b293ab72c02ce979d18da910b1cb1494e4f72eb7b9e90b2368448c  contracts/mcp-tools.json

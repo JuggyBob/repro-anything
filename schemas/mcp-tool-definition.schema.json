@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://repro-anything.invalid/schemas/mcp-tool-definition.schema.json",
+  "title": "MCP tool definition shape (roster not frozen)",
+  "type": "object",
+  "required": ["name", "title", "description", "inputSchema", "outputSchema", "annotations"],
+  "properties": {
+    "name": {"type": "string", "minLength": 1},
+    "title": {"type": "string"},
+    "description": {"type": "string"},
+    "inputSchema": {"type": "object"},
+    "outputSchema": {"type": "object"},
+    "annotations": {"$ref": "#/$defs/annotations"},
+    "icons": {"type": "array"},
+    "meta": {"type": "object"},
+    "_meta": {"type": "object"}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "annotations": {
+      "type": "object",
+      "required": ["readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"],
+      "properties": {
+        "title": {"type": "string"},
+        "readOnlyHint": {"type": "boolean"},
+        "destructiveHint": {"type": "boolean"},
+        "idempotentHint": {"type": "boolean"},
+        "openWorldHint": {"const": false}
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "schema": "golden-metrics/1.1.0",
+  "source": "frozen golden run targets from contracts/golden-integrity.json and DECISION-004 section 6",
+  "note": "Sealed fixture for asserting the score-golden gate; not a fresh product measurement.",
+  "holdouts_total": 12,
+  "hit_at_1": 11,
+  "f1": 0.86,
+  "budget": 12,
+  "leaks": 0,
+  "byte_identical": 12,
+  "score": 0.92,
+  "threshold": 0.80,
+  "verdict": "complete"
+}

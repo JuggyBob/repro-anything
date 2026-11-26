@@ -1,0 +1,109 @@
+{
+  "contractVersion": "1.1.0",
+  "authority": "orchestration/DECISION-029.md",
+  "closedCatalogue": true,
+  "additionalProvidersAllowed": false,
+  "runnerCount": 3,
+  "commonPolicy": {
+    "absolutePathResolutionRequired": true,
+    "resolveFromPinnedInstallManifestOnly": true,
+    "noShell": true,
+    "noShellInterpreters": ["sh", "bash", "cmd.exe", "powershell", "pwsh", "eval"],
+    "rejectArtifactDerivedProgram": true,
+    "rejectArtifactDerivedArgv": true,
+    "rejectArtifactProvenance": true,
+    "allowedCommandProvenance": ["template", "caller"],
+    "envClear": true,
+    "environmentAllowList": {
+      "exact": ["PATH", "HOME", "USERPROFILE", "TMPDIR", "TEMP", "TZ", "RUSTUP_TOOLCHAIN", "CARGO_HOME"],
+      "prefix": ["LC_", "LANG"],
+      "pathValueMustBeContained": true,
+      "recordKeyNamesOnly": true
+    },
+    "environmentDenyList": ["BASH_ENV", "ENV", "CDPATH", "LD_PRELOAD", "DYLD_INSERT_LIBRARIES"],
+    "environmentDenyPatterns": ["*_PROXY", "credential-shaped keys"],
+    "stdin": "null",
+    "oneArgPerToken": true,
+    "caps": {
+      "capturedBytes": 1048576,
+      "emittedBytes": 8192,
+      "maxSpawns": 20,
+      "runnerTimeoutSeconds": 120,
+      "hardTotalSeconds": 600,
+      "workspaceModeOctal": "0700"
+    }
+  },
+  "runners": [
+    {
+      "id": "cargo-test",
+      "displayName": "cargo test",
+      "program": "cargo",
+      "argvTemplate": ["test", "--locked", "--offline", "{testTarget}"],
+      "allowedTokenSlots": {
+        "{testTarget}": {
+          "required": false,
+          "kind": "contained-test-target",
+          "provenance": ["template", "caller"],
+          "artifactProvenanceAllowed": false
+        }
+      },
+      "provenance": ["template", "caller"],
+      "absolutePathResolution": "resolve cargo executable from pinned toolchain install manifest; never PATH-only",
+      "pinnedInstallManifest": "security/runner-install-manifest.sha256",
+      "noShell": true,
+      "rejectArtifactDerivedProgramOrArgv": true
+    },
+    {
+      "id": "cargo-nextest",
+      "displayName": "cargo nextest run",
+      "program": "cargo",
+      "argvTemplate": ["nextest", "run", "--locked", "--offline", "--profile", "ci", "--no-tests", "fail", "{testTarget}"],
+      "allowedTokenSlots": {
+        "{testTarget}": {
+          "required": false,
+          "kind": "contained-test-target",
+          "provenance": ["template", "caller"],
+          "artifactProvenanceAllowed": false
+        }
+      },
+      "provenance": ["template", "caller"],
+      "absolutePathResolution": "resolve cargo executable and pinned cargo-nextest 0.9.114 from pinned toolchain install manifest; never PATH-only",
+      "pinnedInstallManifest": "security/runner-install-manifest.sha256",
+      "noShell": true,
+      "rejectArtifactDerivedProgramOrArgv": true
+    },
+    {
+      "id": "pinned-test-runner",
+      "displayName": "pinned test runner",
+      "program": "pinned-test-runner",
+      "argvTemplate": ["--config", "{configPath}", "--suite", "{suiteId}"],
+      "allowedTokenSlots": {
+        "{configPath}": {
+          "required": true,
+          "kind": "contained-relative-path",
+          "provenance": ["template", "caller"],
+          "artifactProvenanceAllowed": false
+        },
+        "{suiteId}": {
+          "required": true,
+          "kind": "catalogue-suite-id",
+          "provenance": ["template", "caller"],
+          "artifactProvenanceAllowed": false
+        }
+      },
+      "provenance": ["template", "caller"],
+      "absolutePathResolution": "resolve exact pinned test-runner executable from pinned install manifest; no PATH lookup, no artifact-derived path",
+      "pinnedInstallManifest": "security/runner-install-manifest.sha256",
+      "noShell": true,
+      "rejectArtifactDerivedProgramOrArgv": true
+    }
+  ],
+  "forbidden": {
+    "additionalRunner": true,
+    "shellProgram": true,
+    "artifactDerivedProgram": true,
+    "artifactDerivedArgument": true,
+    "artifactProvenance": true,
+    "uncontainedPath": true
+  }
+}

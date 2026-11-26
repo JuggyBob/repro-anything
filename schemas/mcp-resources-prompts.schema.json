@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://repro-anything.invalid/schemas/mcp-resources-prompts.schema.json",
+  "title": "Frozen MCP resources and prompts",
+  "type": "object",
+  "required": ["contractVersion", "resources", "resourceTemplates", "prompts"],
+  "properties": {
+    "contractVersion": {"const": "1.0.0"},
+    "authority": {"const": "orchestration/DECISION-004.md"},
+    "rawArtifactsExposed": {"const": false},
+    "resources": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "object", "required": ["name", "uri", "mimeType"], "properties": {"name": {"type": "string"}, "uri": {"type": "string"}, "mimeType": {"type": "string"}}}},
+    "resourceTemplates": {"type": "array", "minItems": 4, "maxItems": 4},
+    "prompts": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "object", "required": ["name", "description", "arguments"], "properties": {"name": {"enum": ["repro.triage", "repro.explain", "repro.fix"]}, "description": {"type": "string"}, "arguments": {"type": "array"}}}},
+    "discover": {"type": "object", "required": ["mandatoryForModern", "advertises"], "properties": {"mandatoryForModern": {"const": true}, "advertises": {"type": "array", "items": {"type": "string"}}}}
+  },
+  "additionalProperties": false
+}

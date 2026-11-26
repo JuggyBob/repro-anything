@@ -1,0 +1,8 @@
+[net]
+offline = true
+
+[term]
+color = "auto"
+
+[term.progress]
+when = "never"

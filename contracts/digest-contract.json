@@ -1,0 +1,31 @@
+{
+  "contractVersion": "1.0.0",
+  "authority": "orchestration/DECISION-004.md",
+  "frozen": true,
+  "clock": "1970-01-01T00:00:00Z",
+  "deterministic": true,
+  "forbiddenAnalyzeCalls": ["SystemTime::now", "randomness", "network"],
+  "dimensions": [
+    {"id": "D1", "meaning": "failure signature and temporal ordering"},
+    {"id": "D2", "meaning": "causal proximity in the event/dependency graph"},
+    {"id": "D3", "meaning": "anomaly or deviation from nearby/baseline behavior"},
+    {"id": "D4", "meaning": "reproduction relevance"},
+    {"id": "D5", "meaning": "fix leverage and verification actionability"}
+  ],
+  "tiers": [
+    {"id": "S0", "meaning": "metadata/context only"},
+    {"id": "S1", "meaning": "informational log"},
+    {"id": "S2", "meaning": "warning or anomaly"},
+    {"id": "S3", "meaning": "error event"},
+    {"id": "S4", "meaning": "exception/failure signature"},
+    {"id": "S5", "meaning": "assertion or test failure"},
+    {"id": "S6", "meaning": "recorded reproduction or red→green proof"}
+  ],
+  "ranking": {
+    "verdictFirst": true,
+    "reasonRequiredForEverySelectedAndOmittedItem": true,
+    "dimensionScoreRange": [0, 3],
+    "sortKey": ["tier descending", "D4 descending", "D2 descending", "D3 descending", "D1 descending", "D5 descending", "eventId ascending"],
+    "tieBreak": "stable eventId ascending"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "contractVersion": "1.1.0",
+  "authority": "orchestration/DECISION-022.md",
+  "frozen": true,
+  "toolCount": 16,
+  "toolNames": [
+    "detect_artifact",
+    "ingest_artifact",
+    "inspect_artifact",
+    "validate_artifact",
+    "create_brief",
+    "create_repro",
+    "verify_repro",
+    "gate_session",
+    "run_check",
+    "get_session",
+    "list_sessions",
+    "session_status",
+    "get_span",
+    "export_issue",
+    "setup_harness",
+    "doctor"
+  ],
+  "definitionSource": "contracts/mcp-tools.json",
+  "definitionSourceSha256": "93d54bd89b2234d60626beb664a328f932a00bd26b16e248364ef1d0faca16b9",
+  "rustDefinitionSource": "src/mcp/contracts.rs",
+  "protocolEras": [
+    {"name": "modern", "version": "2026-07-28", "lifecycle": "server/discover", "initialize": false},
+    {"name": "legacy", "version": "2025-11-25", "lifecycle": "initialize", "initialize": true}
+  ],
+  "sdk": {"rmcp": "3.11.0", "schemars": "1.2.3", "serde": "1.0.229"},
+  "resultEnvelope": {
+    "structuredContentRequired": true,
+    "isErrorRequired": true,
+    "canonicalNonExecutionVerdictsUseIsErrorFalse": true,
+    "failuresUseIsErrorTrue": true,
+    "modernResultType": "complete",
+    "rawArtifactContentExposed": false
+  },
+  "annotations": {
+    "pessimistic": true,
+    "openWorldHint": false,
+    "idempotentHintTrueOnlyFor": ["get_session", "list_sessions", "session_status", "get_span", "export_issue"],
+    "destructiveHintTrueOnlyFor": ["verify_repro", "gate_session", "run_check"],
+    "hintsAreEnforcement": false
+  },
+  "transport": {"kind": "stdio", "stdout": "compact NDJSON JSON-RPC only", "logs": "stderr"},
+  "manifestDigest": "5e2e639262b293ab72c02ce979d18da910b1cb1494e4f72eb7b9e90b2368448c",
+  "manifestDigestNote": "Contract 1.1.0: RFC 8785 JCS SHA-256 of the 16 definitions with object keys sorted by UTF-16 code units and the outer array sorted by UTF-16 name order; all annotations included; no trailing newline. Security signs the matching runtime receipt at W2c."
+}

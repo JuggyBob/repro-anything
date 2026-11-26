@@ -1,0 +1,4 @@
+{"event_id":"agent-evt-001","type":"user","message_id":"msg-user-1","timestamp":"2026-11-25T00:00:00Z","content":"Calculate the synthetic order total."}
+{"event_id":"agent-evt-002","type":"assistant","message_id":"msg-assistant-1","parent_id":"msg-user-1","timestamp":"2026-11-25T00:00:01Z","content":[{"type":"tool_use","id":"tool-calc-1","name":"calculator","input":{"expression":"2 * 3"}}]}
+{"event_id":"agent-evt-003","type":"user","message_id":"msg-tool-1","parent_tool_use_id":"tool-calc-1","timestamp":"2026-11-25T00:00:02Z","content":[{"type":"tool_result","tool_use_id":"tool-calc-1","content":"5","is_error":true}]}
+{"event_id":"agent-evt-004","type":"assistant","message_id":"msg-assistant-2","parent_id":"msg-tool-1","timestamp":"2026-11-25T00:00:03Z","content":"The synthetic calculator returned an unexpected result."}

@@ -1,0 +1,9 @@
+{
+  "contractVersion": "1.1.0",
+  "authority": "orchestration/DECISION-022.md",
+  "frozen": true,
+  "decisions": ["DECISION-001", "DECISION-002", "DECISION-003", "DECISION-004", "DECISION-022"],
+  "securityPolicySha256": "bf666ac382a332fed98ff46708651ff9c73d4118d5d24096ccaf4c92826e2ce1",
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "authoritativePlaceholdersRemain": false
+}

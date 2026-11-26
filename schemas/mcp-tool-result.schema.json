@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://repro-anything.invalid/schemas/mcp-tool-result.schema.json",
+  "title": "MCP complete tool result",
+  "type": "object",
+  "required": ["content", "structuredContent", "isError"],
+  "properties": {
+    "resultType": {"const": "complete"},
+    "content": {"type": "array", "items": {"type": "object"}},
+    "structuredContent": {"type": "object"},
+    "isError": {"type": "boolean"},
+    "meta": {"type": "object"},
+    "_meta": {"type": "object"}
+  },
+  "additionalProperties": false
+}
