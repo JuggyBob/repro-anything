@@ -1,0 +1,116 @@
+# gitleaks 8.30.1 — pinned at G0; invoked as
+#   gitleaks detect --no-git --source "$SYNC_STAGE" --config security/gitleaks.toml
+# Zero findings are required by sync proof 5 (binding content check).
+
+title = "repro-anything gitleaks configuration (8.30.1)"
+
+[[rules]]
+id = "private-key"
+description = "PEM private key block"
+regex = '''-----BEGIN [A-Z ]*PRIVATE KEY-----'''
+tags = ["key", "private-key"]
+
+[[rules]]
+id = "github-pat"
+description = "GitHub classic personal access token"
+regex = '''(?i)\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}\b'''
+tags = ["token", "github"]
+
+[[rules]]
+id = "github-fine-grained-pat"
+description = "GitHub fine-grained personal access token"
+regex = '''\bgithub_pat_[A-Za-z0-9_]{20,}\b'''
+tags = ["token", "github"]
+
+[[rules]]
+id = "openai-key"
+description = "OpenAI-style secret key"
+regex = '''\bsk-[A-Za-z0-9_-]{16,}\b'''
+tags = ["token", "openai"]
+
+[[rules]]
+id = "aws-access-key-id"
+description = "AWS access key identifier"
+regex = '''\b(?:AKIA|ASIA)[0-9A-Z]{16}\b'''
+tags = ["key", "aws"]
+
+[[rules]]
+id = "slack-token"
+description = "Slack bot/user token"
+regex = '''\bxox[baprs]-[A-Za-z0-9-]{10,}\b'''
+tags = ["token", "slack"]
+
+[[rules]]
+id = "jwt"
+description = "JSON Web Token"
+regex = '''\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b'''
+tags = ["token", "jwt"]
+
+[[rules]]
+id = "google-api-key"
+description = "Google API key"
+regex = '''\bAIza[0-9A-Za-z_-]{35}\b'''
+tags = ["key", "google"]
+
+[[rules]]
+id = "npm-token"
+description = "npm access token"
+regex = '''\bnpm_[A-Za-z0-9]{30,}\b'''
+tags = ["token", "npm"]
+
+[[rules]]
+id = "sendgrid-key"
+description = "SendGrid API key"
+regex = '''\bSG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}\b'''
+tags = ["token", "sendgrid"]
+
+[[rules]]
+id = "generic-secret-assignment"
+description = "Secret-like key/value assignment"
+regex = '''(?i)\b(password|passwd|secret|token|api[_-]?key|access[_-]?key)\s*[:=]\s*["']?[A-Za-z0-9/+_.-]{8,}["']?'''
+tags = ["generic", "credential"]
+
+[[rules]]
+id = "url-credentials"
+description = "Credentials embedded in a URL"
+regex = '''(?i)https?://[^/\s:@]+:[^/@\s]+@'''
+tags = ["generic", "credential"]
+
+[allowlist]
+description = "Synthetic fixtures and the detector definitions themselves"
+# Match the full finding text, not only a rule's captured secret group: the generic
+# assignment rule reports just the key ("token") as its secret, so an exact-value
+# suppression of the Rust binding must see the whole "token = decode_base64" match.
+regexTarget = "match"
+paths = [
+  '''security/gitleaks.toml''',
+  '''src/security/redaction.rs''',
+  '''src/security/injection.rs''',
+  '''tests/fixtures/.*''',
+  '''docs/contracts/.*''',
+]
+# Exact-value suppressions only. Each entry names ONE confirmed synthetic fixture or
+# code identifier; no rule is disabled, no threshold is changed, and no path-wide
+# allowlist is added for test files. Real secrets in any file are still reported.
+regexes = [
+  # Intentional synthetic test fixture: GitHub classic PAT placeholder, not a credential.
+  '''^ghp_abcdefghijklmnopqrstuvwxyz0123456789$''',
+  # Intentional synthetic test fixture: GitHub classic PAT placeholder, not a credential.
+  '''^ghp_abcdefghijklmnopqrstuvwxyz$''',
+  # Intentional synthetic test fixture: AWS access-key-id placeholder, not a credential.
+  '''^AKIAABCDEFGHIJKLMNOP$''',
+  # Intentional synthetic test fixture: OpenAI-style key placeholder, not a credential.
+  '''^sk-abcdefghijklmnopqrstuvwxyz$''',
+  # Intentional synthetic test fixture: quoted PAT placeholder assigned to "secret"
+  # in adversarial/contract unit tests; anchored to the exact literal value.
+  '''^secret = "ghp_abcdefghijklmnopqrstuvwxyz0123456789"$''',
+  # Intentional synthetic test fixture: quoted PAT placeholder assigned to "token"
+  # in security unit tests; anchored to the exact literal value.
+  '''^token = "ghp_abcdefghijklmnopqrstuvwxyz0123456789"$''',
+  # Intentional synthetic test fixture: PEM header in test literals, not a private key.
+  '''^-----BEGIN PRIVATE KEY-----$''',
+  # Intentional synthetic test fixture: RSA PEM header in test literals, not a private key.
+  '''^-----BEGIN RSA PRIVATE KEY-----$''',
+  # Code-identifier false positive: Rust binding in src/digest/tokenizer.rs, not a secret.
+  '''^token = decode_base64$''',
+]

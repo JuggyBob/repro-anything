@@ -61,5 +61,4 @@ contracts/golden-manifest.sha256
 /junit.xml
 
 # Private W2c/W3 verification artifacts — never publish or sync
-security/gitleaks.toml
 tests/_audit-report.md

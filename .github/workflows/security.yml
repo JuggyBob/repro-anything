@@ -38,7 +38,7 @@ jobs:
       - name: Install C++ toolchain for tokenizers native deps
         run: sudo apt-get update && sudo apt-get install -y build-essential
       - name: cargo deny
-        run: cargo install --locked cargo-deny --version 0.18.9 && cargo deny check --locked
+        run: cargo install --locked cargo-deny --version 0.20.2 && cargo deny check --locked
       - name: cargo audit
         run: cargo install --locked cargo-audit --version 0.22.0 && cargo audit --locked
 
@@ -53,6 +53,8 @@ jobs:
         with:
           toolchain: '1.88.0'
           components: llvm-tools-preview
+      - name: Fetch locked dependencies for offline SBOM
+        run: cargo fetch --locked
       - name: Generate SBOM
         run: bash scripts/sbom.sh
       - name: Assert native dependencies recorded
