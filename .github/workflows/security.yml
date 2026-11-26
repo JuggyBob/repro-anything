@@ -25,7 +25,13 @@ jobs:
           tar -xzf gitleaks.tar.gz gitleaks
           ./gitleaks version
       - name: Scan publishable tree
-        run: ./gitleaks detect --no-git --source . --config security/gitleaks.toml --redact
+        run: ./gitleaks detect --no-git --source . --config security/gitleaks.toml --redact --report-format json --report-path gitleaks-report.json
+      - name: Upload gitleaks report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gitleaks-report
+          path: gitleaks-report.json
 
   cargo-deny-and-audit:
     runs-on: ubuntu-latest
@@ -38,6 +44,8 @@ jobs:
       - name: Install C++ toolchain for tokenizers native deps
         run: sudo apt-get update && sudo apt-get install -y build-essential
       - name: cargo deny
+        env:
+          CARGO_NET_OFFLINE: 'false'
         run: cargo install --locked cargo-deny --version 0.20.2 && cargo deny check --locked
       - name: cargo audit
         run: cargo install --locked cargo-audit --version 0.22.0 && cargo audit --locked
@@ -54,6 +62,8 @@ jobs:
           toolchain: '1.88.0'
           components: llvm-tools-preview
       - name: Fetch locked dependencies for offline SBOM
+        env:
+          CARGO_NET_OFFLINE: 'false'
         run: cargo fetch --locked
       - name: Generate SBOM
         run: bash scripts/sbom.sh
