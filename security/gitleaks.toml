@@ -88,6 +88,9 @@ paths = [
   '''src/security/injection.rs''',
   '''tests/fixtures/.*''',
   '''docs/contracts/.*''',
+  # Checkout-generated VCS metadata only: actions/checkout writes an ephemeral
+  # credential into .git/config; it is not publishable source. Exact anchored path.
+  '''^\.git/config$''',
 ]
 # Exact-value suppressions only. Each entry names ONE confirmed synthetic fixture or
 # code identifier; no rule is disabled, no threshold is changed, and no path-wide
