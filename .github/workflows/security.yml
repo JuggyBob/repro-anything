@@ -115,11 +115,11 @@ jobs:
           CARGO_NET_OFFLINE: 'false'
           CARGO_TARGET_DIR: target
         run: cargo fetch --locked
-      - name: Full offline test suite
-        env:
-          CARGO_TARGET_DIR: target
-        run: cargo test --locked --offline
       - name: Offline release build
         env:
           CARGO_TARGET_DIR: target
         run: cargo build --locked --offline --release
+      - name: Full offline test suite
+        env:
+          CARGO_TARGET_DIR: target
+        run: cargo test --locked --offline
