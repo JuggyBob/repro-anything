@@ -225,7 +225,14 @@ fn cli_raw_artifact_to_brief_to_repro_to_proof() {
 #[test]
 fn unsupported_artifact_kind_returns_exit_four() {
     let rel = "reports/w3/e2e-verifier/opaque-unsupported.bin";
-    std::fs::write(repo_root().join(rel), [0u8, 1, 2, 0xff, 0x80, 7])
+    let opaque_path = repo_root().join(rel);
+    std::fs::create_dir_all(
+        opaque_path
+            .parent()
+            .expect("opaque fixture path has a parent directory"),
+    )
+    .expect("create owned report dir for opaque fixture");
+    std::fs::write(opaque_path, [0u8, 1, 2, 0xff, 0x80, 7])
         .expect("write opaque fixture in owned report dir");
     let out = run_cli(&["--format", "json", "detect", "--input", rel]);
     let v = parse_canonical(&out, 4);
