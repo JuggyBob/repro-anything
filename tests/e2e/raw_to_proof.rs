@@ -4,6 +4,11 @@
 
 use std::path::PathBuf;
 use std::process::{Command, Output, Stdio};
+use std::sync::Mutex;
+
+// Serialize CLI invocations: tests run in parallel and the CLI uses one
+// deterministic session workspace, so overlapping calls can collide.
+static CLI_LOCK: Mutex<()> = Mutex::new(());
 
 const ADAPTERS: [(&str, &str); 4] = [
     (
@@ -43,6 +48,7 @@ fn cli_bin() -> PathBuf {
 }
 
 fn run_cli(args: &[&str]) -> Output {
+    let _guard = CLI_LOCK.lock().expect("CLI lock poisoned");
     Command::new(cli_bin())
         .args(args)
         .current_dir(repo_root())
