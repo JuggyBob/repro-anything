@@ -110,7 +110,7 @@ jobs:
           # The pinned-test-runner entry resolves to the pinned cargo-nextest 0.9.114
           # executable; no separate test-runner binary is installed and no PATH lookup occurs.
           MANIFEST_EOF
-      - name: TEMPORARY diagnostic: clean stdin CLI probe (DECISION-092)
+      - name: 'TEMPORARY diagnostic: clean stdin CLI probe (DECISION-092)'
         if: always()
         env:
           CARGO_NET_OFFLINE: 'false'
