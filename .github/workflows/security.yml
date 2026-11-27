@@ -123,3 +123,21 @@ jobs:
         env:
           CARGO_TARGET_DIR: target
         run: cargo build --locked --offline --release
+      - name: 'TEMP clean stdin error diagnostic'
+        if: always()
+        shell: bash
+        env:
+          CARGO_TARGET_DIR: target
+        run: |
+          set +e
+          printf '%s\n' '2026-11-25 ERROR: assertion failed expected 1 actual 2' | target/debug/repro-anything.exe --format json detect --stdin > ci-clean.stdout 2> ci-clean.stderr
+          PROBE_EXIT=$?
+          set -e
+          echo "PROBE_EXIT=$PROBE_EXIT"
+          echo '--- stdout JSON ---'
+          cat ci-clean.stdout
+          echo '--- stderr byte count ---'
+          wc -c < ci-clean.stderr
+          echo '--- status/reason/status_detail ---'
+          grep -oE '"(status|reason|status_detail)"[[:space:]]*:[[:space:]]*"[^"]*"' ci-clean.stdout ci-clean.stderr || true
+          echo '--- end temporary diagnostic ---'
