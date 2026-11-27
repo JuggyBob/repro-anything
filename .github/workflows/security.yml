@@ -110,6 +110,29 @@ jobs:
           # The pinned-test-runner entry resolves to the pinned cargo-nextest 0.9.114
           # executable; no separate test-runner binary is installed and no PATH lookup occurs.
           MANIFEST_EOF
+      - name: TEMPORARY diagnostic: clean stdin CLI probe (DECISION-092)
+        if: always()
+        env:
+          CARGO_NET_OFFLINE: 'false'
+          CARGO_TARGET_DIR: target
+        run: |
+          # TEMPORARY diagnostic (DECISION-092). Every `|| true` / set +e here
+          # applies ONLY to this probe so the real cargo test step still runs;
+          # it never masks the test result, verdict, taint rule or a security check.
+          cargo build --locked --bin repro-anything || true
+          BIN='target/debug/repro-anything.exe'
+          set +e
+          printf '%s\n' '2026-11-25 ERROR: assertion failed expected 1 actual 2' | "$BIN" --format json detect --stdin > ci-probe.stdout 2> ci-probe.stderr
+          PROBE_EXIT=$?
+          set -e
+          echo "PROBE_EXIT=$PROBE_EXIT"
+          echo '--- stdout JSON ---'
+          cat ci-probe.stdout
+          echo '--- stderr byte count ---'
+          wc -c < ci-probe.stderr
+          echo '--- status/status_detail/reason ---'
+          grep -oE '"(status|status_detail|reason)"[[:space:]]*:[[:space:]]*"[^"]*"' ci-probe.stdout ci-probe.stderr || true
+          echo '--- end temporary diagnostic ---'
       - name: Fetch locked dependencies with network enabled
         env:
           CARGO_NET_OFFLINE: 'false'
