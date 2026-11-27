@@ -46,15 +46,45 @@ impl ExecutionContext {
     }
 }
 
-/// Accept only the three frozen check-command templates.
+/// Accept only the three frozen check-command templates, optionally bounded
+/// to one explicit test target (`--test <name>`) as authorized by DECISION-105.
+/// The target must be a simple identifier: no path, shell token or artifact
+/// text may enter argv. All other validation remains unchanged.
+fn bounded_target_suffix(words: &[&str]) -> Result<Vec<String>, CliError> {
+    match words {
+        ["--test", name]
+            if !name.is_empty()
+                && name
+                    .bytes()
+                    .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_' || byte == b'-') =>
+        {
+            Ok(vec!["--test".to_owned(), (*name).to_owned()])
+        }
+        _ => Err(CliError::Refused("runner_not_in_catalogue")),
+    }
+}
+
+/// Accept only the three frozen check-command templates, optionally bounded
+/// to one explicit test target. Runner kind and provenance are unchanged.
 pub fn command_from_template(template: &str) -> Result<(RunnerKind, Vec<String>), CliError> {
-    match template.trim() {
-        "cargo test" => Ok((RunnerKind::CargoTest, vec!["test".to_owned()])),
-        "cargo nextest run" => Ok((
+    let words: Vec<&str> = template.trim().split_whitespace().collect();
+    match words.as_slice() {
+        ["cargo", "test"] => Ok((RunnerKind::CargoTest, vec!["test".to_owned()])),
+        ["cargo", "test", rest @ ..] => {
+            let mut argv = vec!["test".to_owned()];
+            argv.extend(bounded_target_suffix(rest)?);
+            Ok((RunnerKind::CargoTest, argv))
+        }
+        ["cargo", "nextest", "run"] => Ok((
             RunnerKind::CargoNextest,
             vec!["nextest".to_owned(), "run".to_owned()],
         )),
-        "pinned-test-runner" => Ok((RunnerKind::PinnedTestRunner, vec!["test".to_owned()])),
+        ["cargo", "nextest", "run", rest @ ..] => {
+            let mut argv = vec!["nextest".to_owned(), "run".to_owned()];
+            argv.extend(bounded_target_suffix(rest)?);
+            Ok((RunnerKind::CargoNextest, argv))
+        }
+        ["pinned-test-runner"] => Ok((RunnerKind::PinnedTestRunner, vec!["test".to_owned()])),
         _ => Err(CliError::Refused("runner_not_in_catalogue")),
     }
 }

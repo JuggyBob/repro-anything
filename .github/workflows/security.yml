@@ -123,20 +123,3 @@ jobs:
         env:
           CARGO_TARGET_DIR: target
         run: cargo build --locked --offline --release
-      - name: 'TEMP proof mismatch diagnostic'
-        if: always()
-        shell: bash
-        env:
-          CARGO_TARGET_DIR: target
-          REPRO_DEBUG_PROOF: '1'
-        run: |
-          set +e
-          printf '%s\n' '2026-11-25 ERROR: assertion failed expected 1 actual 2' | target/debug/repro-anything.exe --format json detect --stdin > ci-proof.stdout 2> ci-proof.stderr
-          PROBE_EXIT=$?
-          set -e
-          echo "PROBE_EXIT=$PROBE_EXIT"
-          echo '--- stdout JSON ---'
-          cat ci-proof.stdout || true
-          echo '--- full stderr content ---'
-          cat ci-proof.stderr || true
-          echo '--- end temporary diagnostic ---'

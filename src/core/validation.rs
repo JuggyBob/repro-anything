@@ -355,14 +355,7 @@ fn authoritative_proof_plan(
     };
     plan_proof(spec, input, &descriptor.injection_signals, &policy).map_err(|error| match error {
         ReproError::Tainted(_) => PipelineError::TaintBlocked,
-        other => {
-            // TEMPORARY DECISION-101 observability: remove with the fix. Default
-            // behavior is byte-identical when REPRO_DEBUG_PROOF is absent/not "1".
-            if std::env::var("REPRO_DEBUG_PROOF").as_deref() == Ok("1") {
-                eprintln!("TEMPORARY DECISION-101 ReproError mapped to InvalidProof: {other:?}");
-            }
-            PipelineError::InvalidProof
-        }
+        _ => PipelineError::InvalidProof,
     })
 }
 
