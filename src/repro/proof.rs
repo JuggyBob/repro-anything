@@ -305,6 +305,28 @@ pub fn execute_proof(
     })
 }
 
+// TEMPORARY observability under DECISION-100. This hook exists only to expose
+// the exact InvalidRunRecord mismatch on GitHub and MUST be removed with the
+// fix. It only reads a debug env var and writes stderr; no validation rule,
+// status, taint, security invariant or exit code is changed.
+fn debug_invalid_run_record(
+    message: &str,
+    request: &CheckRequest<'_>,
+    conditions: &ExecutionConditions,
+    record: &RunRecord,
+) {
+    if std::env::var("REPRO_DEBUG_PROOF").as_deref() == Ok("1") {
+        eprintln!(
+            "REPRO_DEBUG_PROOF InvalidRunRecord: {message}\n\
+             expected_conditions={conditions:?}\n\
+             conditions_sha256={}\n\
+             expected_spawn_index={}\n\
+             observed_record={record:?}",
+            request.conditions_sha256, request.spawn_index
+        );
+    }
+}
+
 fn validate_observation(
     observation: &CheckObservation,
     request: &CheckRequest<'_>,
@@ -316,27 +338,33 @@ fn validate_observation(
         ProofPhase::Green => &conditions.fix_runner_absolute_path,
     };
     if record.runner_absolute_path != *expected_runner_path {
+        debug_invalid_run_record("runner path differs", request, conditions, record);
         return Err(ReproError::InvalidRunRecord(
             "runner path differs".to_owned(),
         ));
     }
     if record.argv != request.command.argv {
+        debug_invalid_run_record("argv differs", request, conditions, record);
         return Err(ReproError::InvalidRunRecord("argv differs".to_owned()));
     }
     if record.environment_keys != conditions.environment_keys {
+        debug_invalid_run_record("environment keys differ", request, conditions, record);
         return Err(ReproError::InvalidRunRecord(
             "environment keys differ".to_owned(),
         ));
     }
     if record.timeout_seconds != RUN_TIMEOUT_SECONDS {
+        debug_invalid_run_record("timeout differs", request, conditions, record);
         return Err(ReproError::InvalidRunRecord("timeout differs".to_owned()));
     }
     if record.spawn_index != request.spawn_index || record.spawn_index > MAX_SPAWNS {
+        debug_invalid_run_record("spawn index differs", request, conditions, record);
         return Err(ReproError::InvalidRunRecord(
             "spawn index differs".to_owned(),
         ));
     }
     if !is_sha256_hex(&record.captured_sha256) {
+        debug_invalid_run_record("capture hash is invalid", request, conditions, record);
         return Err(ReproError::InvalidRunRecord(
             "capture hash is invalid".to_owned(),
         ));
@@ -346,6 +374,7 @@ fn validate_observation(
         || record.emitted_stderr.len() > MAX_EMITTED_BYTES
         || record.emitted_stderr.chars().count() > MAX_EMITTED_BYTES
     {
+        debug_invalid_run_record("emitted output exceeds its cap", request, conditions, record);
         return Err(ReproError::InvalidRunRecord(
             "emitted output exceeds its cap".to_owned(),
         ));
@@ -355,9 +384,17 @@ fn validate_observation(
         | (InternalCheckStatus::VerifiedGreen, false)
         | (InternalCheckStatus::Flaky, _)
         | (InternalCheckStatus::NotApplicable, _) => Ok(()),
-        _ => Err(ReproError::InvalidRunRecord(
-            "internal status contradicts signature matching".to_owned(),
-        )),
+        _ => {
+            debug_invalid_run_record(
+                "internal status contradicts signature matching",
+                request,
+                conditions,
+                record,
+            );
+            Err(ReproError::InvalidRunRecord(
+                "internal status contradicts signature matching".to_owned(),
+            ))
+        }
     }
 }
 
