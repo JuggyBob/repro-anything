@@ -52,7 +52,7 @@ fn scan_precedes_redaction_counting_fingerprint_and_repro() {
         ),
         "fail-closed: injection scan order is not pinned before redaction and hashing"
     );
-    let policy = read_repo("docs/contracts/security-policy-contract.md");
+    let policy = read_repo("tests/fixtures/security/security-policy-contract.md");
     contains_all(
         &policy,
         &["Deterministic redaction runs before any LLM call and before any output."],

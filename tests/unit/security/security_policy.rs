@@ -9,7 +9,7 @@ const FROZEN_CONTRACT_SHA256_UPPER: &str =
 /// after that fence is the verbatim text that `security` must copy into
 /// repository-root `SECURITY.md` without editing.
 fn frozen_security_body() -> String {
-    let contract = normalize(&read_repo("docs/contracts/security-policy-contract.md"));
+    let contract = normalize(&read_repo("tests/fixtures/security/security-policy-contract.md"));
     let marker = "\n---\n";
     let index = contract
         .find(marker)

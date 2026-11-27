@@ -17,7 +17,7 @@ fn workspace_paths_are_confined_by_the_frozen_tool_schema() {
 
 #[test]
 fn policy_pins_symlink_absolute_unc_and_archive_link_rejection() {
-    let policy = super::common::read_repo("docs/contracts/security-policy-contract.md");
+    let policy = super::common::read_repo("tests/fixtures/security/security-policy-contract.md");
     contains_all(
         &policy,
         &[

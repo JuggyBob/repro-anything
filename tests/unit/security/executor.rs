@@ -53,7 +53,7 @@ fn environment_is_cleared_and_the_allow_list_is_pinned() {
             "\"timeout-and-spawn-caps\"",
         ],
     );
-    let policy = read_repo("docs/contracts/security-policy-contract.md");
+    let policy = read_repo("tests/fixtures/security/security-policy-contract.md");
     contains_all(
         &policy,
         &[
