@@ -20,6 +20,12 @@ use serde_json::{Value, json};
 // runner binary before any catalogue is built, failing closed on mismatch.
 const FROZEN_RUNNER_INSTALL_MANIFEST_SHA256: &str =
     "3980986f9a9aa620573e37d6d6f04376e1d43a279b90ded00f17eac5ed75687d";
+// Exact-pinned CI runner-install manifest proposed by security under
+// DECISION-090 (1077 bytes, LF only). Only this exact content or the frozen
+// private manifest above is accepted; every other content fails closed.
+const FROZEN_CI_RUNNER_INSTALL_MANIFEST_SHA256: &str =
+    "dc412562ec33aa9b11e6492b2cc347efe84afc31f4a0b41b48573e786d6242fa";
+const INSTALL_MANIFEST_PATH: &str = "security/runner-install-manifest.sha256";
 const INSTALL_MANIFEST: &str = r#"# Pinned runner install manifest — contracts/runner-catalog.json (contract 1.1.0)
 # Format: <sha256>  <absolute-path>  <runner-id>  <exact-version>
 # Resolution is from this manifest only: exact absolute paths, never PATH-only.
@@ -32,18 +38,35 @@ a792a95ddd0c7211859983ae0803f58f5174b96fe478d35123684e98a82e7953  A:\Projects\Ac
 "#;
 const CONTAINED_SAMPLE: &str = "contracts/cli-contract.json";
 
-fn pinned_wiring() -> Option<Wiring> {
-    // Fail closed if the frozen install-manifest text does not match its
-    // recorded digest before any pinned runner is resolved or executed.
-    if !sha256_hex(INSTALL_MANIFEST.as_bytes())
-        .eq_ignore_ascii_case(FROZEN_RUNNER_INSTALL_MANIFEST_SHA256)
-    {
+/// Resolve the pinned manifest at the fixed path and accept ONLY one of the
+/// two exact frozen digests (private or CI). Any other content fails closed
+/// before any pinned runner is resolved or executed. When no checkout manifest
+/// is present, the byte-identical frozen private literal is used instead.
+fn accepted_install_manifest() -> Option<String> {
+    if let Ok(text) = std::fs::read_to_string(INSTALL_MANIFEST_PATH) {
+        let digest = sha256_hex(text.as_bytes());
+        if digest.eq_ignore_ascii_case(FROZEN_RUNNER_INSTALL_MANIFEST_SHA256)
+            || digest.eq_ignore_ascii_case(FROZEN_CI_RUNNER_INSTALL_MANIFEST_SHA256)
+        {
+            return Some(text);
+        }
         return None;
     }
+    let digest = sha256_hex(INSTALL_MANIFEST.as_bytes());
+    if digest.eq_ignore_ascii_case(FROZEN_RUNNER_INSTALL_MANIFEST_SHA256)
+        || digest.eq_ignore_ascii_case(FROZEN_CI_RUNNER_INSTALL_MANIFEST_SHA256)
+    {
+        return Some(INSTALL_MANIFEST.to_owned());
+    }
+    None
+}
+
+fn pinned_wiring() -> Option<Wiring> {
+    let manifest = accepted_install_manifest()?;
     let mut cargo_test: Option<PathBuf> = None;
     let mut cargo_nextest: Option<PathBuf> = None;
     let mut pinned_test_runner: Option<PathBuf> = None;
-    for line in INSTALL_MANIFEST.lines() {
+    for line in manifest.lines() {
         let line = line.trim();
         if line.is_empty() || line.starts_with('#') {
             continue;
