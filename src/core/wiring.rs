@@ -59,6 +59,14 @@ const ADAPTER_IDS: [AdapterId; 4] = [
     AdapterId::AgentSessionJsonl,
 ];
 
+// TEMPORARY DECISION-102 observability: remove with the fix. When the env var
+// is absent or not "1", this function is silent and behavior is byte-identical.
+fn temp_debug_invalid_proof(tag: &str, value: &impl std::fmt::Debug) {
+    if std::env::var("REPRO_DEBUG_PROOF").as_deref() == Ok("1") {
+        eprintln!("TEMPORARY DECISION-102 InvalidProof at {tag}: {value:?}");
+    }
+}
+
 pub struct WiringState {
     artifacts: Mutex<BTreeMap<String, Vec<u8>>>,
     execution: ExecutionContext,
@@ -337,7 +345,10 @@ impl ProofPort for DefaultProofPort {
             .artifacts()?
             .get(&input.spec.session_id)
             .cloned()
-            .ok_or(PipelineError::InvalidProof)?;
+            .ok_or_else(|| {
+                temp_debug_invalid_proof("artifact_bytes_none", &Option::<Vec<u8>>::None);
+                PipelineError::InvalidProof
+            })?;
         let catalogue = self.state.catalogue()?;
         let check_runner_absolute_path = catalogue
             .resolve(input.spec.check_command.runner)
@@ -365,15 +376,24 @@ impl ProofPort for DefaultProofPort {
             &input.descriptor.injection_signals,
             &policy,
         )
-        .map_err(|_| PipelineError::InvalidProof)?;
+        .map_err(|error| {
+            temp_debug_invalid_proof("plan_proof", &error);
+            PipelineError::InvalidProof
+        })?;
         let generated = input
             .spec
             .generated_files
             .first()
-            .ok_or(PipelineError::InvalidProof)?;
+            .ok_or_else(|| {
+                temp_debug_invalid_proof("generated_files_empty", &Option::<()>::None);
+                PipelineError::InvalidProof
+            })?;
         let guards = HashGuards::new(
             sha256_hex(&artifact_bytes),
-            canonical_json_sha256(input.spec).map_err(|_| PipelineError::InvalidProof)?,
+            canonical_json_sha256(input.spec).map_err(|error| {
+                temp_debug_invalid_proof("canonical_json_sha256", &error);
+                PipelineError::InvalidProof
+            })?,
             sha256_hex(generated.content.as_bytes()),
             plan.conditions_sha256,
         );
@@ -399,7 +419,10 @@ impl ProofPort for DefaultProofPort {
             command_evidence: &[],
         };
         let outcome = execute_guarded_proof(&request, &mut runner)
-            .map_err(|_| PipelineError::InvalidProof)?;
+            .map_err(|error| {
+                temp_debug_invalid_proof("execute_guarded_proof", &error);
+                PipelineError::InvalidProof
+            })?;
         Ok(ProofOutput {
             evidence: outcome.evidence,
         })
