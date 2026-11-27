@@ -58,12 +58,8 @@ impl CliError {
 
     /// Map a wired-pipeline refusal to the same frozen exit codes. No artifact
     /// text or path is carried in the resulting code.
-    // TEMPORARY (DECISION-098): the env-gated debug below exists only to expose
-    // the inner PipelineError variant in a GitHub diagnostic. It MUST be
-    // removed in the same cycle as the final fix, together with the temporary
-    // workflow diagnostic step. Default behaviour is byte-identical.
     #[must_use]
-    pub fn from_pipeline(error: &PipelineError) -> Self {
+    pub const fn from_pipeline(error: &PipelineError) -> Self {
         match error {
             PipelineError::TaintBlocked => Self::Refused("taint_blocked"),
             PipelineError::UnsupportedArtifact => Self::Unsupported("unsupported_artifact"),
@@ -71,12 +67,7 @@ impl CliError {
             PipelineError::ArtifactTooLarge => Self::Refused("artifact_too_large"),
             PipelineError::InvalidConfig => Self::Refused("invalid_configuration"),
             PipelineError::SpawnBudgetExceeded => Self::Refused("budget_exceeded"),
-            other => {
-                if std::env::var("REPRO_DEBUG_PIPELINE").as_deref() == Ok("1") {
-                    eprintln!("REPRO_PIPELINE_ERROR_DEBUG={other:?}");
-                }
-                Self::Error("pipeline_failure")
-            }
+            _ => Self::Error("pipeline_failure"),
         }
     }
 

@@ -141,6 +141,7 @@ impl CommandPolicy for ClosedCataloguePolicy<'_> {
             .map_err(|error| error.to_string())
     }
 
+    // DECISION-099: keep phase-correct catalogue resolution for the closed runner set.
     fn resolve_absolute_path(&self, runner: RunnerKind) -> Option<String> {
         Some(
             self.catalogue
@@ -302,6 +303,7 @@ impl CheckRunner for SecurityCheckRunner {
             ProofPhase::Red => InternalCheckStatus::VerifiedRed,
             ProofPhase::Green => InternalCheckStatus::VerifiedGreen,
         };
+        // DECISION-099: seed the shared spawn budget; never reset the index to 1.
         let outcome = crate::cli::exec::execute_seeded(
             &validated,
             &self.execution,
