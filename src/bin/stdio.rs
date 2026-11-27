@@ -14,10 +14,32 @@ use repro_anything::harness::sha256_hex;
 use repro_anything::mcp::{McpEngine, ProductCode, ProductError, serve_stdio};
 use serde_json::{Value, json};
 
-const INSTALL_MANIFEST: &str = include_str!("../../security/runner-install-manifest.sha256");
+// Frozen packaging of the committed pinned runner-install manifest. The private
+// file is intentionally not publishable, so the exact manifest text and its
+// SHA-256 are frozen here; runtime still verifies the digest and every pinned
+// runner binary before any catalogue is built, failing closed on mismatch.
+const FROZEN_RUNNER_INSTALL_MANIFEST_SHA256: &str =
+    "3980986f9a9aa620573e37d6d6f04376e1d43a279b90ded00f17eac5ed75687d";
+const INSTALL_MANIFEST: &str = r#"# Pinned runner install manifest — contracts/runner-catalog.json (contract 1.1.0)
+# Format: <sha256>  <absolute-path>  <runner-id>  <exact-version>
+# Resolution is from this manifest only: exact absolute paths, never PATH-only.
+# No shell, no interpreter, no artifact-derived program or path.
+d9d1f16c0438e0e5e820b2bb40846e3cc6a023e0a835505c5c4b25664e46c3be  A:\Projects\Active\repro-anything\Internal\.rustup-home\toolchains\1.88.0-x86_64-pc-windows-msvc\bin\cargo.exe  cargo-test  cargo 1.88.0 (873a06493 2025-05-10)
+a792a95ddd0c7211859983ae0803f58f5174b96fe478d35123684e98a82e7953  A:\Projects\Active\repro-anything\Internal\.dev-tool-home\bin\cargo-nextest.exe  cargo-nextest  cargo-nextest 0.9.114 (ff4ee9ac9 2025-11-19)
+a792a95ddd0c7211859983ae0803f58f5174b96fe478d35123684e98a82e7953  A:\Projects\Active\repro-anything\Internal\.dev-tool-home\bin\cargo-nextest.exe  pinned-test-runner  cargo-nextest 0.9.114 (ff4ee9ac9 2025-11-19)
+# The pinned-test-runner entry resolves to the pinned cargo-nextest 0.9.114
+# executable; no separate test-runner binary is installed and no PATH lookup occurs.
+"#;
 const CONTAINED_SAMPLE: &str = "contracts/cli-contract.json";
 
 fn pinned_wiring() -> Option<Wiring> {
+    // Fail closed if the frozen install-manifest text does not match its
+    // recorded digest before any pinned runner is resolved or executed.
+    if !sha256_hex(INSTALL_MANIFEST.as_bytes())
+        .eq_ignore_ascii_case(FROZEN_RUNNER_INSTALL_MANIFEST_SHA256)
+    {
+        return None;
+    }
     let mut cargo_test: Option<PathBuf> = None;
     let mut cargo_nextest: Option<PathBuf> = None;
     let mut pinned_test_runner: Option<PathBuf> = None;
