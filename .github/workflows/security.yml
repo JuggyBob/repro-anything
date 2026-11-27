@@ -105,33 +105,11 @@ jobs:
           # Resolution is from this manifest only: exact absolute paths, never PATH-only.
           # No shell, no interpreter, no artifact-derived program or path.
           d9d1f16c0438e0e5e820b2bb40846e3cc6a023e0a835505c5c4b25664e46c3be  D:\a\repro-anything\repro-anything\.rustup-home\toolchains\1.88.0-x86_64-pc-windows-msvc\bin\cargo.exe  cargo-test  cargo 1.88.0 (873a06493 2025-05-10)
-          a792a95ddd0c7211859983ae0803f58f5174b96fe478d35123684e98a82e7953  D:\a\repro-anything\repro-anything\.dev-tool-home\bin\cargo-nextest.exe  cargo-nextest  cargo-nextest 0.9.114 (ff4ee9ac9 2025-11-19)
-          a792a95ddd0c7211859983ae0803f58f5174b96fe478d35123684e98a82e7953  D:\a\repro-anything\repro-anything\.dev-tool-home\bin\cargo-nextest.exe  pinned-test-runner  cargo-nextest 0.9.114 (ff4ee9ac9 2025-11-19)
+          39ca9e1f181d5ee12acd222a29ab5cd6d00e7a30acf2d45e41cdfe5949d91b81  D:\a\repro-anything\repro-anything\.dev-tool-home\bin\cargo-nextest.exe  cargo-nextest  cargo-nextest 0.9.114 (ff4ee9ac9 2025-11-19)
+          39ca9e1f181d5ee12acd222a29ab5cd6d00e7a30acf2d45e41cdfe5949d91b81  D:\a\repro-anything\repro-anything\.dev-tool-home\bin\cargo-nextest.exe  pinned-test-runner  cargo-nextest 0.9.114 (ff4ee9ac9 2025-11-19)
           # The pinned-test-runner entry resolves to the pinned cargo-nextest 0.9.114
           # executable; no separate test-runner binary is installed and no PATH lookup occurs.
           MANIFEST_EOF
-      - name: 'TEMP runner hash diagnostic'
-        if: always()
-        shell: bash
-        run: |
-          echo "cwd=$(pwd)"
-          sha256sum security/runner-install-manifest.sha256 || true
-          cat security/runner-install-manifest.sha256 || true
-          while read -r hash path rest; do
-            case "$hash" in
-              \#*) continue ;;
-            esac
-            [ -n "$path" ] || continue
-            norm=${path//\\//}
-            echo "runner_path=$path"
-            if [ -f "$norm" ]; then
-              echo "exists=yes"
-              sha256sum "$norm" || true
-            else
-              echo "exists=no"
-            fi
-          done < security/runner-install-manifest.sha256 || true
-          echo "--- end runner hash diagnostic ---"
       - name: Fetch locked dependencies with network enabled
         env:
           CARGO_NET_OFFLINE: 'false'

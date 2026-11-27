@@ -24,7 +24,7 @@ const FROZEN_RUNNER_INSTALL_MANIFEST_SHA256: &str =
 // DECISION-090 (1077 bytes, LF only). Only this exact content or the frozen
 // private manifest above is accepted; every other content fails closed.
 const FROZEN_CI_RUNNER_INSTALL_MANIFEST_SHA256: &str =
-    "dc412562ec33aa9b11e6492b2cc347efe84afc31f4a0b41b48573e786d6242fa";
+    "12688647e61d39a73638c587d8782abbbbc23480b7fada901488b09b1f5250cf";
 const INSTALL_MANIFEST_PATH: &str = "security/runner-install-manifest.sha256";
 const INSTALL_MANIFEST: &str = r#"# Pinned runner install manifest — contracts/runner-catalog.json (contract 1.1.0)
 # Format: <sha256>  <absolute-path>  <runner-id>  <exact-version>
@@ -43,8 +43,8 @@ const INSTALL_MANIFEST_CI: &str = r#"# Pinned runner install manifest — contra
 # Resolution is from this manifest only: exact absolute paths, never PATH-only.
 # No shell, no interpreter, no artifact-derived program or path.
 d9d1f16c0438e0e5e820b2bb40846e3cc6a023e0a835505c5c4b25664e46c3be  D:\a\repro-anything\repro-anything\.rustup-home\toolchains\1.88.0-x86_64-pc-windows-msvc\bin\cargo.exe  cargo-test  cargo 1.88.0 (873a06493 2025-05-10)
-a792a95ddd0c7211859983ae0803f58f5174b96fe478d35123684e98a82e7953  D:\a\repro-anything\repro-anything\.dev-tool-home\bin\cargo-nextest.exe  cargo-nextest  cargo-nextest 0.9.114 (ff4ee9ac9 2025-11-19)
-a792a95ddd0c7211859983ae0803f58f5174b96fe478d35123684e98a82e7953  D:\a\repro-anything\repro-anything\.dev-tool-home\bin\cargo-nextest.exe  pinned-test-runner  cargo-nextest 0.9.114 (ff4ee9ac9 2025-11-19)
+39ca9e1f181d5ee12acd222a29ab5cd6d00e7a30acf2d45e41cdfe5949d91b81  D:\a\repro-anything\repro-anything\.dev-tool-home\bin\cargo-nextest.exe  cargo-nextest  cargo-nextest 0.9.114 (ff4ee9ac9 2025-11-19)
+39ca9e1f181d5ee12acd222a29ab5cd6d00e7a30acf2d45e41cdfe5949d91b81  D:\a\repro-anything\repro-anything\.dev-tool-home\bin\cargo-nextest.exe  pinned-test-runner  cargo-nextest 0.9.114 (ff4ee9ac9 2025-11-19)
 # The pinned-test-runner entry resolves to the pinned cargo-nextest 0.9.114
 # executable; no separate test-runner binary is installed and no PATH lookup occurs.
 "#;
