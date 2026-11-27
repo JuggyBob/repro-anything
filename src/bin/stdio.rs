@@ -36,27 +36,41 @@ a792a95ddd0c7211859983ae0803f58f5174b96fe478d35123684e98a82e7953  A:\Projects\Ac
 # The pinned-test-runner entry resolves to the pinned cargo-nextest 0.9.114
 # executable; no separate test-runner binary is installed and no PATH lookup occurs.
 "#;
+// Exact CI runner-install literal from reports/w4/security/ci-runner-manifest-proposal.txt
+// (1077 bytes, LF only, SHA-256 dc412562…). Its D:\a\... paths are absolute at use.
+const INSTALL_MANIFEST_CI: &str = r#"# Pinned runner install manifest — contracts/runner-catalog.json (contract 1.1.0)
+# Format: <sha256>  <absolute-path>  <runner-id>  <exact-version>
+# Resolution is from this manifest only: exact absolute paths, never PATH-only.
+# No shell, no interpreter, no artifact-derived program or path.
+d9d1f16c0438e0e5e820b2bb40846e3cc6a023e0a835505c5c4b25664e46c3be  D:\a\repro-anything\repro-anything\.rustup-home\toolchains\1.88.0-x86_64-pc-windows-msvc\bin\cargo.exe  cargo-test  cargo 1.88.0 (873a06493 2025-05-10)
+a792a95ddd0c7211859983ae0803f58f5174b96fe478d35123684e98a82e7953  D:\a\repro-anything\repro-anything\.dev-tool-home\bin\cargo-nextest.exe  cargo-nextest  cargo-nextest 0.9.114 (ff4ee9ac9 2025-11-19)
+a792a95ddd0c7211859983ae0803f58f5174b96fe478d35123684e98a82e7953  D:\a\repro-anything\repro-anything\.dev-tool-home\bin\cargo-nextest.exe  pinned-test-runner  cargo-nextest 0.9.114 (ff4ee9ac9 2025-11-19)
+# The pinned-test-runner entry resolves to the pinned cargo-nextest 0.9.114
+# executable; no separate test-runner binary is installed and no PATH lookup occurs.
+"#;
 const CONTAINED_SAMPLE: &str = "contracts/cli-contract.json";
 
-/// Resolve the pinned manifest at the fixed path and accept ONLY one of the
-/// two exact frozen digests (private or CI). Any other content fails closed
-/// before any pinned runner is resolved or executed. When no checkout manifest
-/// is present, the byte-identical frozen private literal is used instead.
-fn accepted_install_manifest() -> Option<String> {
+/// Resolve the pinned manifest at the fixed path, accept ONLY one of the two
+/// exact frozen digests, and select the byte-exact embedded literal that
+/// corresponds to that digest as the source of runner paths/ids/versions.
+/// Any other content fails closed before a runner is resolved or executed.
+fn accepted_install_manifest() -> Option<&'static str> {
     if let Ok(text) = std::fs::read_to_string(INSTALL_MANIFEST_PATH) {
         let digest = sha256_hex(text.as_bytes());
-        if digest.eq_ignore_ascii_case(FROZEN_RUNNER_INSTALL_MANIFEST_SHA256)
-            || digest.eq_ignore_ascii_case(FROZEN_CI_RUNNER_INSTALL_MANIFEST_SHA256)
-        {
-            return Some(text);
+        if digest.eq_ignore_ascii_case(FROZEN_RUNNER_INSTALL_MANIFEST_SHA256) {
+            return Some(INSTALL_MANIFEST);
+        }
+        if digest.eq_ignore_ascii_case(FROZEN_CI_RUNNER_INSTALL_MANIFEST_SHA256) {
+            return Some(INSTALL_MANIFEST_CI);
         }
         return None;
     }
     let digest = sha256_hex(INSTALL_MANIFEST.as_bytes());
-    if digest.eq_ignore_ascii_case(FROZEN_RUNNER_INSTALL_MANIFEST_SHA256)
-        || digest.eq_ignore_ascii_case(FROZEN_CI_RUNNER_INSTALL_MANIFEST_SHA256)
-    {
-        return Some(INSTALL_MANIFEST.to_owned());
+    if digest.eq_ignore_ascii_case(FROZEN_RUNNER_INSTALL_MANIFEST_SHA256) {
+        return Some(INSTALL_MANIFEST);
+    }
+    if digest.eq_ignore_ascii_case(FROZEN_CI_RUNNER_INSTALL_MANIFEST_SHA256) {
+        return Some(INSTALL_MANIFEST_CI);
     }
     None
 }
