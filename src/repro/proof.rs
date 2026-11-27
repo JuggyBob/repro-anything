@@ -305,10 +305,11 @@ pub fn execute_proof(
     })
 }
 
-// TEMPORARY observability under DECISION-100. This hook exists only to expose
-// the exact InvalidRunRecord mismatch on GitHub and MUST be removed with the
-// fix. It only reads a debug env var and writes stderr; no validation rule,
-// status, taint, security invariant or exit code is changed.
+// TEMPORARY observability under DECISION-100 and DECISION-101. This hook
+// covers every ReproError::InvalidRunRecord construction site in src/repro/**;
+// there are no ReproError::InvalidProof constructions in this crate. It MUST be
+// removed with the fix. It only reads a debug env var and writes stderr; no
+// validation rule, status, taint, security invariant or exit code is changed.
 fn debug_invalid_run_record(
     message: &str,
     request: &CheckRequest<'_>,
@@ -317,12 +318,14 @@ fn debug_invalid_run_record(
 ) {
     if std::env::var("REPRO_DEBUG_PROOF").as_deref() == Ok("1") {
         eprintln!(
-            "REPRO_DEBUG_PROOF InvalidRunRecord: {message}\n\
+            "REPRO_DEBUG_PROOF InvalidRunRecord: message={message:?} error={:?}\n\
              expected_conditions={conditions:?}\n\
              conditions_sha256={}\n\
              expected_spawn_index={}\n\
              observed_record={record:?}",
-            request.conditions_sha256, request.spawn_index
+            ReproError::InvalidRunRecord(message.to_owned()),
+            request.conditions_sha256,
+            request.spawn_index
         );
     }
 }
