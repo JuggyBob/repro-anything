@@ -51,7 +51,7 @@ fn handoff_fingerprint_object_is_jcs_ordered() {
         string_array(fingerprint, "object"),
         vec!["commands", "exitCodes", "logPaths", "logBytes"]
     );
-    let decision = read_repo("orchestration/DECISION-015.md");
+    let decision = read_repo("tests/fixtures/setup/DECISION-015.md");
     contains_all(
         &decision,
         &["The canonical object key order is: `commands`, `exitCodes`, `logBytes`, `logPaths`."],

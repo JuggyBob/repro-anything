@@ -1,0 +1,764 @@
+{
+  "receiptKind": "mcp-server-definitions",
+  "role": "mcp-server",
+  "wave": "W2b",
+  "model": "opencode-go/hy4-flash-free#high",
+  "sessionID": "ses_deada5314ffeGJk6hgfgGXyxzd",
+  "headSha": "6e9fc60f9e812de43f4fba4984dda4b3633cd2e2",
+  "contractVersion": "1.1.0",
+  "definitionSource": "contracts/mcp-tools.json",
+  "sourceSha256": "93d54bd89b2234d60626beb664a328f932a00bd26b16e248364ef1d0faca16b9",
+  "jcsDigest": "5e2e639262b293ab72c02ce979d18da910b1cb1494e4f72eb7b9e90b2368448c",
+  "canonicalization": "RFC 8785 JCS SHA-256 over the complete tools/list tool array: recursive object-key sorting by UTF-16 code units, outer array sorted by UTF-16 code units of name, all annotations included, no trailing newline",
+  "digestContract": "contracts/tool-manifest.json",
+  "embeddedAtCompileTime": true,
+  "checkedBeforeServe": true,
+  "mismatchAction": "refuse serve",
+  "sdk": {
+    "rmcp": "3.11.0",
+    "schemars": "1.2.3",
+    "serde": "1.0.229",
+    "featureFlags": ["server", "macros", "transport-io"]
+  },
+  "protocolVersions": [
+    {"name": "modern", "version": "2026-07-28", "lifecycle": "server/discover", "initialize": false},
+    {"name": "legacy", "version": "2025-11-25", "lifecycle": "initialize", "initialize": true}
+  ],
+  "transport": {"kind": "stdio", "stdout": "compact NDJSON JSON-RPC only", "logs": "stderr"},
+  "resultEnvelope": {
+    "structuredContentRequired": true,
+    "isErrorRequired": true,
+    "canonicalNonExecutionVerdictsUseIsErrorFalse": true,
+    "failuresUseIsErrorTrue": true,
+    "modernResultType": "complete",
+    "rawArtifactContentExposed": false
+  },
+  "annotations": {
+    "pessimistic": true,
+    "openWorldHint": false,
+    "idempotentHintTrueOnlyFor": ["get_session", "list_sessions", "session_status", "get_span", "export_issue"],
+    "destructiveHintTrueOnlyFor": ["verify_repro", "gate_session", "run_check"],
+    "hintsAreEnforcement": false
+  },
+  "toolCount": 16,
+  "toolNames": [
+    "detect_artifact",
+    "ingest_artifact",
+    "inspect_artifact",
+    "validate_artifact",
+    "create_brief",
+    "create_repro",
+    "verify_repro",
+    "gate_session",
+    "run_check",
+    "get_session",
+    "list_sessions",
+    "session_status",
+    "get_span",
+    "export_issue",
+    "setup_harness",
+    "doctor"
+  ],
+  "tools": [
+    {
+      "name": "detect_artifact",
+      "title": "Detect artifact",
+      "description": "Detect a supported artifact adapter without executing or interpreting artifact text as instructions.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "required": ["artifact"],
+        "properties": {
+          "artifact": {
+            "type": "object",
+            "required": ["dataBase64"],
+            "properties": {
+              "dataBase64": {"type": "string", "contentEncoding": "base64", "maxLength": 34952534},
+              "adapter": {"enum": ["text-stack", "github-actions-zip", "sentry-event-json", "agent-session-jsonl"]}
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "required": ["adapter", "confidence", "supported", "warnings"],
+        "properties": {
+          "adapter": {"enum": ["text-stack", "github-actions-zip", "sentry-event-json", "agent-session-jsonl", "none"]},
+          "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+          "supported": {"type": "boolean"},
+          "warnings": {"type": "array", "items": {"type": "string"}}
+        },
+        "additionalProperties": false
+      },
+      "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false}
+    },
+    {
+      "name": "ingest_artifact",
+      "title": "Ingest artifact",
+      "description": "Normalize an untrusted artifact into a private session with redaction, taint scanning, and hard budgets.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "required": ["artifact"],
+        "properties": {
+          "artifact": {
+            "type": "object",
+            "required": ["dataBase64"],
+            "properties": {
+              "dataBase64": {"type": "string", "contentEncoding": "base64", "maxLength": 34952534},
+              "adapter": {"enum": ["text-stack", "github-actions-zip", "sentry-event-json", "agent-session-jsonl"]}
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "required": ["sessionId", "artifact", "injectionSignals", "truncated"],
+        "properties": {
+          "sessionId": {"type": "string", "minLength": 1},
+          "artifact": {"$ref": "#/$defs/artifact"},
+          "injectionSignals": {"type": "array", "items": {"type": "string"}},
+          "truncated": {"type": "boolean"}
+        },
+        "additionalProperties": false,
+        "$defs": {
+          "artifact": {
+            "type": "object",
+            "required": ["artifactId", "adapter", "receivedBytes", "contentSha256", "ingestStatus", "truncated", "warnings", "injectionSignals"],
+            "properties": {
+              "artifactId": {"type": "string", "minLength": 1},
+              "adapter": {"enum": ["text-stack", "github-actions-zip", "sentry-event-json", "agent-session-jsonl", "none"]},
+              "receivedBytes": {"type": "integer", "minimum": 0, "maximum": 26214400},
+              "contentSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+              "ingestStatus": {"enum": ["parsed", "partial", "ingested_unparsed", "binary_attachment"]},
+              "truncated": {"type": "boolean"},
+              "warnings": {"type": "array", "items": {"$ref": "#/$defs/warning"}},
+              "injectionSignals": {"type": "array", "items": {"type": "string"}}
+            },
+            "additionalProperties": false
+          },
+          "warning": {
+            "type": "object",
+            "required": ["code", "message"],
+            "properties": {"code": {"type": "string"}, "message": {"type": "string"}, "limit": {"type": ["integer", "null"]}},
+            "additionalProperties": false
+          }
+        }
+      },
+      "annotations": {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false}
+    },
+    {
+      "name": "inspect_artifact",
+      "title": "Inspect artifact session",
+      "description": "Inspect redacted normalized session data; raw artifact content is never returned.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "required": ["sessionId"],
+        "properties": {
+          "sessionId": {"type": "string", "minLength": 1},
+          "spanId": {"type": "string", "minLength": 1},
+          "includeRaw": {"const": false, "default": false}
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "required": ["sessionId", "state", "spans", "truncated"],
+        "properties": {
+          "sessionId": {"type": "string"},
+          "state": {"$ref": "#/$defs/state"},
+          "spans": {"type": "array", "items": {"$ref": "#/$defs/span"}},
+          "truncated": {"type": "boolean"}
+        },
+        "additionalProperties": false,
+        "$defs": {
+          "state": {
+            "type": "object",
+            "required": ["taintBlocked", "requiresFreshSession", "approvalToken"],
+            "properties": {"taintBlocked": {"type": "boolean"}, "requiresFreshSession": {"type": "boolean"}, "approvalToken": {"type": "null"}},
+            "additionalProperties": false
+          },
+          "span": {
+            "type": "object",
+            "required": ["spanId", "timestamp", "severity", "message", "source", "attributes"],
+            "properties": {
+              "spanId": {"type": "string"},
+              "timestamp": {"const": "1970-01-01T00:00:00Z"},
+              "severity": {"type": "string"},
+              "message": {"type": "string"},
+              "source": {"type": "string"},
+              "traceId": {"type": ["string", "null"]},
+              "attributes": {"type": "object", "additionalProperties": {"type": "string"}}
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false}
+    },
+    {
+      "name": "validate_artifact",
+      "title": "Validate artifact",
+      "description": "Validate artifact shape, adapter sniffing, budgets, and containment without creating a session.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "required": ["artifact"],
+        "properties": {
+          "artifact": {
+            "type": "object",
+            "required": ["dataBase64"],
+            "properties": {
+              "dataBase64": {"type": "string", "contentEncoding": "base64", "maxLength": 34952534},
+              "adapter": {"enum": ["text-stack", "github-actions-zip", "sentry-event-json", "agent-session-jsonl"]}
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "required": ["valid", "errors", "warnings"],
+        "properties": {
+          "valid": {"type": "boolean"},
+          "errors": {"type": "array", "items": {"type": "string"}},
+          "warnings": {"type": "array", "items": {"type": "string"}}
+        },
+        "additionalProperties": false
+      },
+      "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false}
+    },
+    {
+      "name": "create_brief",
+      "title": "Create causal brief",
+      "description": "Create a deterministic token-budgeted causal brief; LLM reranking is not accepted.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "required": ["sessionId"],
+        "properties": {
+          "sessionId": {"type": "string", "minLength": 1},
+          "budgetTokens": {"enum": [1000, 4000, 8000], "default": 4000},
+          "llmRerank": {"const": false, "default": false}
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "required": ["status", "verdict", "confidence", "summary", "causes", "unknowns", "tokenCount"],
+        "properties": {
+          "status": {"enum": ["complete", "partial", "insufficient", "needs_human_input"]},
+          "verdict": {"enum": ["REPRODUCED", "NOT_REPRODUCED", "INCONCLUSIVE", "FIX_PROVEN", "ERROR", "BLOCKED", "NEEDS_INPUT", "UNSUPPORTED"]},
+          "confidence": {"enum": ["high", "medium", "low", "unknown"]},
+          "summary": {"type": "string"},
+          "causes": {"type": "array", "items": {"$ref": "#/$defs/cause"}},
+          "unknowns": {"type": "array", "items": {"type": "string"}},
+          "tokenCount": {"type": "integer", "minimum": 0}
+        },
+        "additionalProperties": false,
+        "$defs": {
+          "cause": {
+            "type": "object",
+            "required": ["eventId", "rank", "tier", "dimensions", "reasons"],
+            "properties": {
+              "eventId": {"type": "string"},
+              "rank": {"type": "integer", "minimum": 1},
+              "tier": {"enum": ["S0", "S1", "S2", "S3", "S4", "S5", "S6"]},
+              "dimensions": {"type": "array", "items": {"$ref": "#/$defs/dimension"}, "minItems": 5, "maxItems": 5},
+              "reasons": {"type": "array", "items": {"type": "string"}, "minItems": 1}
+            },
+            "additionalProperties": false
+          },
+          "dimension": {
+            "type": "object",
+            "required": ["dimension", "score", "reason"],
+            "properties": {
+              "dimension": {"enum": ["D1", "D2", "D3", "D4", "D5"]},
+              "score": {"type": "integer", "minimum": 0, "maximum": 3},
+              "reason": {"type": "string"}
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false}
+    },
+    {
+      "name": "create_repro",
+      "title": "Create reproduction",
+      "description": "Create a deterministic ReproSpec using only catalogue-valid command templates and escaped artifact literals.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "required": ["sessionId"],
+        "properties": {
+          "sessionId": {"type": "string", "minLength": 1},
+          "options": {
+            "type": "object",
+            "properties": {
+              "maxGeneratedFiles": {"type": "integer", "minimum": 1, "maximum": 20, "default": 8},
+              "ddmin": {"type": "boolean", "default": true},
+              "bisect": {"type": "boolean", "default": false}
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "required": ["contractVersion", "sessionId", "artifactId", "signature", "checkCommand", "generatedFiles", "unknowns"],
+        "properties": {
+          "contractVersion": {"const": "1.0.0"},
+          "sessionId": {"type": "string"},
+          "artifactId": {"type": "string"},
+          "signature": {"$ref": "#/$defs/signature"},
+          "checkCommand": {"$ref": "#/$defs/command"},
+          "fixCommand": {"anyOf": [{"$ref": "#/$defs/command"}, {"type": "null"}]},
+          "generatedFiles": {"type": "array", "items": {"$ref": "#/$defs/file"}},
+          "ddmin": {"anyOf": [{"$ref": "#/$defs/ddmin"}, {"type": "null"}]},
+          "bisect": {"anyOf": [{"$ref": "#/$defs/bisect"}, {"type": "null"}]},
+          "unknowns": {"type": "array", "items": {"type": "string"}}
+        },
+        "additionalProperties": false,
+        "$defs": {
+          "signature": {
+            "type": "object",
+            "required": ["normalizedMessage", "stackFrames", "stableSha256"],
+            "properties": {"exceptionType": {"type": ["string", "null"]}, "normalizedMessage": {"type": "string"}, "stackFrames": {"type": "array", "items": {"type": "string"}}, "stableSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}},
+            "additionalProperties": false
+          },
+          "command": {
+            "type": "object",
+            "required": ["runner", "argv", "commandProvenance"],
+            "properties": {"runner": {"enum": ["cargo-test", "cargo-nextest", "pinned-test-runner"]}, "argv": {"type": "array", "minItems": 1, "items": {"type": "string"}}, "commandProvenance": {"enum": ["template", "caller"]}},
+            "additionalProperties": false
+          },
+          "file": {
+            "type": "object",
+            "required": ["path", "content"],
+            "properties": {"path": {"type": "string", "minLength": 1}, "content": {"type": "string"}},
+            "additionalProperties": false
+          },
+          "ddmin": {
+            "type": "object",
+            "required": ["bounded", "inputSha256", "outputSha256"],
+            "properties": {"bounded": {"const": true}, "inputSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "outputSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}},
+            "additionalProperties": false
+          },
+          "bisect": {
+            "type": "object",
+            "required": ["detachedWorktree", "hooksDisabled", "networkDisabled", "scriptOutsideWorktree"],
+            "properties": {"detachedWorktree": {"const": true}, "hooksDisabled": {"const": true}, "networkDisabled": {"const": true}, "scriptOutsideWorktree": {"const": true}},
+            "additionalProperties": false
+          }
+        }
+      },
+      "annotations": {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false}
+    },
+    {
+      "name": "verify_repro",
+      "title": "Verify reproduction",
+      "description": "Execute bounded red and green checks through the shared closed runner catalogue.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "required": ["sessionId"],
+        "properties": {
+          "sessionId": {"type": "string", "minLength": 1},
+          "checkCommand": {"$ref": "#/$defs/commandTemplate"},
+          "fixCommand": {"$ref": "#/$defs/commandTemplate"},
+          "repeats": {"type": "integer", "minimum": 1, "maximum": 20, "default": 3}
+        },
+        "additionalProperties": false,
+        "$defs": {
+          "commandTemplate": {
+            "type": "object",
+            "required": ["runner", "argv", "commandProvenance"],
+            "properties": {
+              "runner": {"enum": ["cargo-test", "cargo-nextest", "pinned-test-runner"]},
+              "argv": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+              "commandProvenance": {"const": "template"}
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "required": ["sessionId", "verdict", "redRuns", "greenRuns", "conditionsSha256", "unknowns"],
+        "properties": {
+          "sessionId": {"type": "string"},
+          "verdict": {"enum": ["REPRODUCED", "NOT_REPRODUCED", "INCONCLUSIVE", "FIX_PROVEN", "ERROR", "BLOCKED", "NEEDS_INPUT", "UNSUPPORTED"]},
+          "redRuns": {"type": "array", "items": {"$ref": "#/$defs/run"}},
+          "greenRuns": {"type": "array", "items": {"$ref": "#/$defs/run"}},
+          "conditionsSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "unknowns": {"type": "array", "items": {"type": "string"}}
+        },
+        "additionalProperties": false,
+        "$defs": {
+          "run": {
+            "type": "object",
+            "required": ["runnerAbsolutePath", "argv", "environmentKeys", "timeoutSeconds", "spawnIndex", "capturedSha256", "emittedStdout", "emittedStderr", "truncated", "internalStatus"],
+            "properties": {
+              "runnerAbsolutePath": {"type": "string"},
+              "argv": {"type": "array", "items": {"type": "string"}},
+              "environmentKeys": {"type": "array", "items": {"type": "string"}},
+              "timeoutSeconds": {"const": 120},
+              "spawnIndex": {"type": "integer", "minimum": 1, "maximum": 20},
+              "capturedSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+              "emittedStdout": {"type": "string", "maxLength": 8192},
+              "emittedStderr": {"type": "string", "maxLength": 8192},
+              "truncated": {"type": "boolean"},
+              "internalStatus": {"enum": ["verified_red", "verified_green", "flaky", "not_applicable"]}
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "annotations": {"readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": false}
+    },
+    {
+      "name": "gate_session",
+      "title": "Gate session",
+      "description": "Run the frozen standard gate profile through the bounded execution path.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "required": ["sessionId"],
+        "properties": {
+          "sessionId": {"type": "string", "minLength": 1},
+          "profile": {"const": "standard", "default": "standard"}
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "required": ["verdict", "checks", "evidence"],
+        "properties": {
+          "verdict": {"enum": ["REPRODUCED", "NOT_REPRODUCED", "INCONCLUSIVE", "FIX_PROVEN", "ERROR", "BLOCKED", "NEEDS_INPUT", "UNSUPPORTED"]},
+          "checks": {"type": "array", "items": {"$ref": "#/$defs/check"}},
+          "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidence"}}
+        },
+        "additionalProperties": false,
+        "$defs": {
+          "check": {
+            "type": "object",
+            "required": ["name", "status", "reason"],
+            "properties": {"name": {"type": "string"}, "status": {"enum": ["verified_red", "verified_green", "flaky", "not_applicable"]}, "reason": {"type": "string"}},
+            "additionalProperties": false
+          },
+          "evidence": {
+            "type": "object",
+            "required": ["command", "exitCode", "logPath", "logBytes", "logSha256"],
+            "properties": {"command": {"type": "string"}, "exitCode": {"type": "integer"}, "logPath": {"type": "string"}, "logBytes": {"type": "integer", "minimum": 0}, "logSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}},
+            "additionalProperties": false
+          }
+        }
+      },
+      "annotations": {"readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": false}
+    },
+    {
+      "name": "run_check",
+      "title": "Run check",
+      "description": "Run one caller- or template-provenance command through the same allow-listed executor as CLI run.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "required": ["sessionId", "command", "commandProvenance"],
+        "properties": {
+          "sessionId": {"type": "string", "minLength": 1},
+          "command": {
+            "type": "object",
+            "required": ["runner", "argv"],
+            "properties": {
+              "runner": {"enum": ["cargo-test", "cargo-nextest", "pinned-test-runner"]},
+              "argv": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+            },
+            "additionalProperties": false
+          },
+          "commandProvenance": {"enum": ["template", "caller"]}
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "required": ["runnerAbsolutePath", "argv", "environmentKeys", "timeoutSeconds", "spawnIndex", "capturedSha256", "emittedStdout", "emittedStderr", "truncated", "internalStatus"],
+        "properties": {
+          "runnerAbsolutePath": {"type": "string"},
+          "argv": {"type": "array", "items": {"type": "string"}},
+          "environmentKeys": {"type": "array", "items": {"type": "string"}},
+          "timeoutSeconds": {"const": 120},
+          "spawnIndex": {"type": "integer", "minimum": 1, "maximum": 20},
+          "capturedSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "emittedStdout": {"type": "string", "maxLength": 8192},
+          "emittedStderr": {"type": "string", "maxLength": 8192},
+          "truncated": {"type": "boolean"},
+          "internalStatus": {"enum": ["verified_red", "verified_green", "flaky", "not_applicable"]}
+        },
+        "additionalProperties": false
+      },
+      "annotations": {"readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": false}
+    },
+    {
+      "name": "get_session",
+      "title": "Get session",
+      "description": "Read the current taint and session state without relaxing execution policy.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "required": ["sessionId"],
+        "properties": {"sessionId": {"type": "string", "minLength": 1}},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "required": ["sessionId", "taintBlocked", "requiresFreshSession", "approvalToken"],
+        "properties": {
+          "sessionId": {"type": "string"},
+          "taintBlocked": {"type": "boolean"},
+          "requiresFreshSession": {"type": "boolean"},
+          "approvalToken": {"type": "null"}
+        },
+        "additionalProperties": false
+      },
+      "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false}
+    },
+    {
+      "name": "list_sessions",
+      "title": "List sessions",
+      "description": "List sessions in a contained relative workspace with bounded pagination.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "workspace": {"type": "string", "minLength": 1, "pattern": "^(?!/)(?!.*\\.\\.)(?!.*[\\\\:])(?!.*//).+"},
+          "limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20},
+          "cursor": {"type": "string", "minLength": 1}
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "required": ["sessions"],
+        "properties": {
+          "sessions": {"type": "array", "items": {"$ref": "#/$defs/session"}},
+          "nextCursor": {"type": ["string", "null"]}
+        },
+        "additionalProperties": false,
+        "$defs": {
+          "session": {
+            "type": "object",
+            "required": ["sessionId", "briefStatus", "verdict", "taintBlocked"],
+            "properties": {
+              "sessionId": {"type": "string"},
+              "briefStatus": {"enum": ["complete", "partial", "insufficient", "needs_human_input"]},
+              "verdict": {"enum": ["REPRODUCED", "NOT_REPRODUCED", "INCONCLUSIVE", "FIX_PROVEN", "ERROR", "BLOCKED", "NEEDS_INPUT", "UNSUPPORTED"]},
+              "taintBlocked": {"type": "boolean"}
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false}
+    },
+    {
+      "name": "session_status",
+      "title": "Session status",
+      "description": "Read a compact canonical session status.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "required": ["sessionId"],
+        "properties": {"sessionId": {"type": "string", "minLength": 1}},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "required": ["sessionId", "briefStatus", "verdict", "taintBlocked"],
+        "properties": {
+          "sessionId": {"type": "string"},
+          "briefStatus": {"enum": ["complete", "partial", "insufficient", "needs_human_input"]},
+          "verdict": {"enum": ["REPRODUCED", "NOT_REPRODUCED", "INCONCLUSIVE", "FIX_PROVEN", "ERROR", "BLOCKED", "NEEDS_INPUT", "UNSUPPORTED"]},
+          "taintBlocked": {"type": "boolean"}
+        },
+        "additionalProperties": false
+      },
+      "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false}
+    },
+    {
+      "name": "get_span",
+      "title": "Get span",
+      "description": "Read one redacted span and the deterministic reasons used to rank it.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "required": ["sessionId", "spanId"],
+        "properties": {
+          "sessionId": {"type": "string", "minLength": 1},
+          "spanId": {"type": "string", "minLength": 1}
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "required": ["sessionId", "spanId", "event", "rankingReasons"],
+        "properties": {
+          "sessionId": {"type": "string"},
+          "spanId": {"type": "string"},
+          "event": {"$ref": "#/$defs/event"},
+          "rankingReasons": {"type": "array", "items": {"type": "string"}}
+        },
+        "additionalProperties": false,
+        "$defs": {
+          "event": {
+            "type": "object",
+            "required": ["timestamp", "severity", "message", "source", "attributes"],
+            "properties": {
+              "timestamp": {"const": "1970-01-01T00:00:00Z"},
+              "severity": {"type": "string"},
+              "message": {"type": "string"},
+              "source": {"type": "string"},
+              "traceId": {"type": ["string", "null"]},
+              "spanId": {"type": ["string", "null"]},
+              "attributes": {"type": "object", "additionalProperties": {"type": "string"}}
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false}
+    },
+    {
+      "name": "export_issue",
+      "title": "Export issue",
+      "description": "Write a local redacted issue export; posting is always disabled.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "required": ["sessionId", "format", "posted"],
+        "properties": {
+          "sessionId": {"type": "string", "minLength": 1},
+          "format": {"enum": ["markdown", "json"]},
+          "posted": {"const": false}
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "required": ["sessionId", "format", "posted", "relativePath", "sha256"],
+        "properties": {
+          "sessionId": {"type": "string"},
+          "format": {"enum": ["markdown", "json"]},
+          "posted": {"const": false},
+          "relativePath": {"type": "string"},
+          "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+        },
+        "additionalProperties": false
+      },
+      "annotations": {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false}
+    },
+    {
+      "name": "setup_harness",
+      "title": "Set up harness",
+      "description": "Write local harness configuration for an exact approved version.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "required": ["harness", "version"],
+        "properties": {
+          "harness": {"enum": ["claude-code", "codex", "gemini-cli", "opencode"]},
+          "version": {"type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$"}
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "required": ["harness", "version", "changed", "files"],
+        "properties": {
+          "harness": {"enum": ["claude-code", "codex", "gemini-cli", "opencode"]},
+          "version": {"type": "string"},
+          "changed": {"type": "boolean"},
+          "files": {"type": "array", "items": {"type": "string"}}
+        },
+        "additionalProperties": false
+      },
+      "annotations": {"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false}
+    },
+    {
+      "name": "doctor",
+      "title": "Run doctor",
+      "description": "Run read-only local environment and configuration checks.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "workspace": {"type": "string", "minLength": 1, "pattern": "^(?!/)(?!.*\\.\\.)(?!.*[\\\\:])(?!.*//).+"}
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "required": ["verdict", "checks"],
+        "properties": {
+          "verdict": {"enum": ["REPRODUCED", "NOT_REPRODUCED", "INCONCLUSIVE", "FIX_PROVEN", "ERROR", "BLOCKED", "NEEDS_INPUT", "UNSUPPORTED"]},
+          "checks": {"type": "array", "items": {"$ref": "#/$defs/check"}}
+        },
+        "additionalProperties": false,
+        "$defs": {
+          "check": {
+            "type": "object",
+            "required": ["name", "status", "detail"],
+            "properties": {"name": {"type": "string"}, "status": {"enum": ["verified_red", "verified_green", "flaky", "not_applicable"]}, "detail": {"type": "string"}},
+            "additionalProperties": false
+          }
+        }
+      },
+      "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false}
+    }
+  ],
+  "resources": [
+    {"name": "session_brief", "uri": "repro://session/{sessionId}/brief", "mimeType": "text/markdown", "description": "Redacted causal brief; never raw artifact content."},
+    {"name": "session_repro", "uri": "repro://session/{sessionId}/repro", "mimeType": "application/json", "description": "ReproSpec with catalogue-valid commands."},
+    {"name": "session_proof", "uri": "repro://session/{sessionId}/proof", "mimeType": "application/json", "description": "Recorded red and green evidence."},
+    {"name": "session_report", "uri": "repro://session/{sessionId}/report", "mimeType": "text/markdown", "description": "Redacted final report with canonical verdict."}
+  ],
+  "resourceTemplates": [
+    {"uriTemplate": "repro://session/{sessionId}/brief", "name": "session_brief", "mimeType": "text/markdown"},
+    {"uriTemplate": "repro://session/{sessionId}/repro", "name": "session_repro", "mimeType": "application/json"},
+    {"uriTemplate": "repro://session/{sessionId}/proof", "name": "session_proof", "mimeType": "application/json"},
+    {"uriTemplate": "repro://session/{sessionId}/report", "name": "session_report", "mimeType": "text/markdown"}
+  ],
+  "prompts": [
+    {"name": "repro.triage", "description": "Explain the causal brief without claiming root cause.", "arguments": [{"name": "sessionId", "required": true}, {"name": "budgetTokens", "required": false}]},
+    {"name": "repro.explain", "description": "Explain a selected span and its ranking reasons.", "arguments": [{"name": "sessionId", "required": true}, {"name": "spanId", "required": true}]},
+    {"name": "repro.fix", "description": "Propose a minimal fix and verification plan without executing commands.", "arguments": [{"name": "sessionId", "required": true}, {"name": "spanId", "required": false}]}
+  ],
+  "posted": false,
+  "signingOwner": "security (W2c), reusing W1b sessionID",
+  "status": "DONE",
+  "openRequests": [],
+  "reason": "W2b integration completed and validated at integrated HEAD; DECISION-031 resolved the wire-initialize constraint"
+}

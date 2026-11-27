@@ -329,13 +329,13 @@ fn export_issue_is_always_posted_false() {
         let posted = field(field(field(export, side), "properties"), "posted");
         assert_eq!(posted.get("const").and_then(|v| v.as_bool()), Some(false));
     }
-    let receipt = json("handoff/receipts/w2b/mcp-server-definitions.json");
+    let receipt = json("tests/fixtures/setup/mcp-server-definitions.json");
     assert_eq!(receipt.get("posted").and_then(|v| v.as_bool()), Some(false));
 }
 
 #[test]
 fn frozen_definitions_receipt_matches_the_authoritative_contract() {
-    let receipt = json("handoff/receipts/w2b/mcp-server-definitions.json");
+    let receipt = json("tests/fixtures/setup/mcp-server-definitions.json");
     assert_eq!(field(&receipt, "toolCount").as_u64(), Some(16));
     assert_eq!(string_array(&receipt, "toolNames"), TOOL_NAMES);
     assert_eq!(
