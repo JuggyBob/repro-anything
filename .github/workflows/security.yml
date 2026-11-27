@@ -73,3 +73,25 @@ jobs:
           grep -q '^esaxx-rs$' reports/sbom/native-dependencies.txt
           grep -q '^spm_precompiled$' reports/sbom/native-dependencies.txt
           grep -q '^onig$' reports/sbom/native-dependencies.txt
+
+  tests:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust 1.88.0 exactly (profile minimal)
+        run: |
+          rustup toolchain install 1.88.0 --profile minimal --component rustfmt --component clippy --component llvm-tools-preview
+          rustup default 1.88.0
+          rustc --version
+          cargo --version
+      - name: Fetch locked dependencies with network enabled
+        env:
+          CARGO_NET_OFFLINE: 'false'
+        run: cargo fetch --locked
+      - name: Full offline test suite
+        run: cargo test --locked --offline
+      - name: Offline release build
+        run: cargo build --locked --offline --release

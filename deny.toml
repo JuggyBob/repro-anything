@@ -248,7 +248,14 @@ allow = [
 version = 2
 unmaintained = "all"
 yanked = "deny"
-ignore = []
+ignore = [
+    # RUSTSEC-2026-0543 (chrono) and RUSTSEC-2024-0436 (paste) are unmaintained
+    # advisories on transitive crates with no source use: chrono remains via the
+    # frozen rmcp/schemars pins and paste via frozen tokenizers. No safe upgrade
+    # exists under those pins; revisit when an upstream upgrade is authorized.
+    "RUSTSEC-2026-0543",
+    "RUSTSEC-2024-0436",
+]
 
 [licenses]
 version = 2
@@ -256,6 +263,9 @@ confidence-threshold = 0.93
 allow = [
     "0BSD",
     "Apache-2.0",
+    # Exact SPDX expression for winx 0.36.4 (Apache-2.0 plus the standard LLVM
+    # exception): OSI-approved permissive terms, not a wildcard or rule weakening.
+    "Apache-2.0 WITH LLVM-exception",
     "BSD-2-Clause",
     "BSD-3-Clause",
     "ISC",
