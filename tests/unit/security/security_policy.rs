@@ -29,7 +29,7 @@ fn security_md_is_the_verbatim_frozen_contract_text() {
 
 #[test]
 fn frozen_security_contract_digest_is_recorded() {
-    let contracts = read_repo("CONTRACTS.md");
+    let contracts = read_repo("tests/fixtures/security/ROOT-CONTRACTS.md");
     assert!(
         contracts.contains(FROZEN_CONTRACT_SHA256_UPPER),
         "fail-closed: frozen security policy SHA-256 is not recorded in CONTRACTS.md"
