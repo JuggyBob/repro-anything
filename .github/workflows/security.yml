@@ -52,7 +52,7 @@ jobs:
         env:
           CARGO_NET_OFFLINE: 'false'
           CARGO_TARGET_DIR: target
-        run: cargo install --locked cargo-audit --version 0.22.0 && cargo audit --locked
+        run: cargo install --locked cargo-audit --version 0.22.0 && cargo audit
 
   sbom:
     runs-on: windows-latest

@@ -135,7 +135,11 @@ pub fn scan_zip(bytes: &[u8]) -> ArchiveScan {
             }
         };
 
-        let safety = classify_entry_path(file.name(), file.unix_mode(), file.is_symlink());
+        let Ok(name) = file.name() else {
+            reject(&mut scan, RejectReason::UnsafePath);
+            continue;
+        };
+        let safety = classify_entry_path(&*name, file.unix_mode(), file.is_symlink());
         if !safety.is_safe() {
             let reason = match safety {
                 PathSafety::LinkEntry => RejectReason::LinkEntry,
@@ -188,7 +192,11 @@ pub fn scan_zip(bytes: &[u8]) -> ArchiveScan {
         content.truncate(read);
         decompressed = decompressed.saturating_add(read as u64);
 
-        let Some(path) = canonicalize_within_root(file.name()) else {
+        let Ok(name) = file.name() else {
+            reject(&mut scan, RejectReason::UnsafePath);
+            continue;
+        };
+        let Some(path) = canonicalize_within_root(&*name) else {
             reject(&mut scan, RejectReason::UnsafePath);
             continue;
         };
