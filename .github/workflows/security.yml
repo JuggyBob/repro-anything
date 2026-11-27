@@ -110,6 +110,28 @@ jobs:
           # The pinned-test-runner entry resolves to the pinned cargo-nextest 0.9.114
           # executable; no separate test-runner binary is installed and no PATH lookup occurs.
           MANIFEST_EOF
+      - name: 'TEMP runner hash diagnostic'
+        if: always()
+        shell: bash
+        run: |
+          echo "cwd=$(pwd)"
+          sha256sum security/runner-install-manifest.sha256 || true
+          cat security/runner-install-manifest.sha256 || true
+          while read -r hash path rest; do
+            case "$hash" in
+              \#*) continue ;;
+            esac
+            [ -n "$path" ] || continue
+            norm=${path//\\//}
+            echo "runner_path=$path"
+            if [ -f "$norm" ]; then
+              echo "exists=yes"
+              sha256sum "$norm" || true
+            else
+              echo "exists=no"
+            fi
+          done < security/runner-install-manifest.sha256 || true
+          echo "--- end runner hash diagnostic ---"
       - name: Fetch locked dependencies with network enabled
         env:
           CARGO_NET_OFFLINE: 'false'
