@@ -1,3 +1,5 @@
+# repro-anything
+
 <h1 align="center">repro-anything</h1>
 
 <p align="center"><b>Deterministic native Rust CLI + stdio MCP that turns failure artifacts into token-budgeted causal briefs, minimal reproductions and red→green proof.</b></p>
@@ -11,6 +13,48 @@
 </p>
 
 `repro-anything` is local-first: it runs entirely on your machine, with no network calls, no shell interpretation and no unrestricted file access. Path arguments are contained to a workspace.
+
+## Install
+
+Install from [crates.io](https://crates.io/crates/repro-anything) using the committed lockfile:
+
+```sh
+cargo install repro-anything --locked
+```
+
+Prebuilt binaries are attached to each GitHub Release for Linux x86_64
+(`x86_64-unknown-linux-gnu`), Windows x86_64 (`x86_64-pc-windows-msvc`) and macOS
+Apple Silicon (`aarch64-apple-darwin`), alongside `SHA256SUMS` checksum files.
+Download the archive for your target and its checksum file, verify the checksum,
+then unpack the binaries and place them on your PATH. The release includes
+per-target checksum files (`SHA256SUMS-<target>`) and an aggregate `SHA256SUMS.all`;
+save the one for your archive as `SHA256SUMS` before running the commands below.
+
+Linux:
+
+```sh
+sha256sum -c SHA256SUMS
+tar -xzf repro-anything-x86_64-unknown-linux-gnu.tar.gz
+```
+
+macOS:
+
+```sh
+sha256sum -c SHA256SUMS
+tar -xzf repro-anything-aarch64-apple-darwin.tar.gz
+```
+
+Windows (PowerShell):
+
+```powershell
+Get-FileHash -Algorithm SHA256 repro-anything-x86_64-pc-windows-msvc.zip
+Expand-Archive repro-anything-x86_64-pc-windows-msvc.zip -DestinationPath .
+```
+
+Compare the `Get-FileHash` output with the matching entry in `SHA256SUMS`.
+
+Release assets are optional: installing from crates.io is enough, and the runtime
+makes no network calls.
 
 ## What it does
 
