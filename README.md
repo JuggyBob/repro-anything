@@ -1,5 +1,3 @@
-# repro-anything
-
 <h1 align="center">repro-anything</h1>
 
 <p align="center"><b>Deterministic native Rust CLI + stdio MCP that turns failure artifacts into token-budgeted causal briefs, minimal reproductions and red→green proof.</b></p>
