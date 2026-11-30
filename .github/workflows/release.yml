@@ -104,7 +104,7 @@ jobs:
 
   github-release:
     name: Attach release assets and attest provenance
-    needs: [build-assets]
+    needs: [publish, build-assets]
     runs-on: ubuntu-latest
     permissions:
       contents: write
