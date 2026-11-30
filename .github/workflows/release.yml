@@ -11,6 +11,8 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    env:
+      CARGO_NET_OFFLINE: 'false'
     steps:
       - uses: actions/checkout@v4
       - name: Install Rust 1.88.0 exactly
@@ -36,6 +38,8 @@ jobs:
   build-assets:
     name: Build ${{ matrix.target }}
     runs-on: ${{ matrix.os }}
+    env:
+      CARGO_NET_OFFLINE: 'false'
     strategy:
       fail-fast: false
       matrix:
@@ -46,7 +50,7 @@ jobs:
           - os: windows-2022
             target: x86_64-pc-windows-msvc
             archive: zip
-          - os: macos-14
+          - os: macos-15
             target: aarch64-apple-darwin
             archive: tar.gz
     steps:
